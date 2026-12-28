@@ -13,6 +13,7 @@
   var SKILLS_DATA = window.NP_SKILLS || [];
   var PHARM = window.NP_PHARM || [];
   var CHEAT = window.NP_CHEAT || [];
+  var HIDDEN = window.NP_HIDDEN || [];
   PROF.forEach(function (p, i) { p.uid = 'prof_' + p.id; p.idx = i; });
 
   var LS = window.localStorage;
@@ -133,6 +134,7 @@
     pet_dog: [".K......K.", ".KBB..BBK.", ".KBBBBBBK.", "KBKBBBBKBK", "KBBBBBBBBK", "KBBBKKBBBK", ".KBBWWBBK.", "..KBBBBK..", "..KBKKBK..", "..KK..KK.."],
     pet_owl: [".KK....KK.", "KBBK..KBBK", "KBWBKKBWBK", "KBBBBBBBBK", "KBBYBBYBBK", "KBBBYYBBBK", "KBBBBBBBBK", ".KBBBBBBK.", "..KBBBBK..", "..KY..YK.."],
     lamp: ["...KK...", "..KYYK..", ".KYYYYK.", "KYYLLYYK", "KYYLLYYK", "KYYLLYYK", ".KYYYYK.", "..KYYK..", "...KK..."],
+    grad_cap: [".....KKKKKK.....", "...KKNNNNNNKK...", ".KKNNNNNNNNNNKK.", "KNNNNNNNNNNNNNYK", "..KKNNNNNNNNKKY.", ".....KKNNKK...Y."],
   };
   PIX.boss_r1 = PIX.boss.map(function (r) { return r.replace(/S/g, '1'); });
   PIX.boss_r2 = PIX.boss.map(function (r) { return r.replace(/S/g, '2'); });
@@ -286,6 +288,7 @@
       for (var k in bm) if (Object.prototype.hasOwnProperty.call(bm, k)) cnt++;
       $('heroBadgeCount').textContent = '★ ' + cnt + '/' + BADGES.length;
     }
+    paintResearcherTitle();
     var ns = $('nurseSheet');
     if (ns && !ns.classList.contains('hidden')) renderNurseSheet();
     var last = parseInt(lsGet('np_nurse_tier') || '0', 10) || 0;
@@ -494,7 +497,10 @@
     var endExp = next ? (next.min - 1) * EXP_PER_LEVEL : startExp + 1;
     var pct = next ? Math.max(0, Math.min(100, Math.round((exp - startExp) / (endExp - startExp) * 100))) : 100;
     hero.innerHTML =
-      '<div class="ns-hero-spr nurse-stage' + (cur.idx === 5 ? ' divine' : '') + '">' + nurseStageHtml(cur) + '</div>' +
+      '<div class="ns-hero-figure">' +
+        '<div class="ns-hero-spr nurse-stage' + (cur.idx === 5 ? ' divine' : '') + '">' + nurseStageHtml(cur) + '</div>' +
+        (hasResearcherTitle() ? '<span class="researcher-title" id="sheetResearcherTitle">간호 연구자</span>' : '') +
+      '</div>' +
       '<div class="ns-hero-main">' +
         '<div class="ns-hero-kicker">현재 Lv.' + lv + ' · ' + cur.idx + '단계</div>' +
         '<div class="ns-hero-name">' + esc(cur.name) + '</div>' +
@@ -523,6 +529,187 @@
   function openNurseSheet() {
     renderNurseSheet();
     openSheet($('nurseSheet'));
+  }
+
+  /* ================= 대학원 연구실 (사전 안내 없음) ================= */
+  var hiddenStage = null;
+  function hasResearcherTitle() { return lsGet('np_researcher_title') === '1'; }
+  function paintResearcherTitle() {
+    var wrap = $('heroNurseWrap');
+    if (!wrap) return;
+    var el = wrap.querySelector('#heroResearcherTitle');
+    if (hasResearcherTitle()) {
+      if (!el) {
+        el = document.createElement('span');
+        el.className = 'researcher-title';
+        el.id = 'heroResearcherTitle';
+        el.textContent = '간호 연구자';
+        wrap.appendChild(el);
+      }
+    } else if (el && el.parentNode) {
+      el.parentNode.removeChild(el);
+    }
+  }
+  function maybeHiddenStage() {
+    if (hasResearcherTitle() || hiddenStage) return;
+    if (Math.random() >= 0.10) return;
+    setTimeout(function () {
+      if (!hiddenStage && !hasResearcherTitle()) openHiddenStage();
+    }, 700);
+  }
+  function openHiddenStage() {
+    if (hiddenStage) return;
+    var qs = shuffleArr(HIDDEN).slice(0, 3).map(function (item) {
+      return { item: item, order: shuffleArr([0, 1, 2, 3, 4]) };
+    });
+    if (!qs.length) return;
+    var tier = nurseTierFor(levelOf(getExp()));
+    hiddenStage = { qs: qs, pos: 0, correct: 0, answered: false, chosen: null, phase: 'intro', introTimer: null };
+    var layer = document.createElement('div');
+    layer.className = 'hidden-stage';
+    layer.id = 'hiddenStage';
+    layer.setAttribute('role', 'dialog');
+    layer.setAttribute('aria-modal', 'true');
+    layer.setAttribute('aria-label', '대학원 연구실');
+    layer.innerHTML =
+      '<div class="hs-intro" id="hsIntro">' +
+        '<div class="hs-bubble">자네... 대학원 갈 생각 없나?</div>' +
+        '<div class="hs-drag-nurse" id="hsDragNurse" aria-hidden="true">' + pixSvg(tier.spr) + '</div>' +
+        '<div class="hs-silhouette" aria-hidden="true">' + pixSvg('prof') + '<span class="hs-sil-eyes"></span></div>' +
+      '</div>';
+    document.body.appendChild(layer);
+    document.body.style.overflow = 'hidden';
+    SFX.play('start');
+    hiddenStage.introTimer = setTimeout(function () {
+      if (hiddenStage) showHiddenLab();
+    }, REDUCE_MOTION ? 900 : 3900);
+  }
+  function showHiddenLab() {
+    if (!hiddenStage) return;
+    var layer = $('hiddenStage');
+    if (!layer) return;
+    hiddenStage.phase = 'quiz';
+    layer.innerHTML =
+      '<div class="hs-lab">' +
+        '<div class="hs-lab-bg" aria-hidden="true">' +
+          '<div class="hs-lab-window"></div>' +
+          '<div class="hs-lab-board"><span>p &lt; 0.05</span><span>N = 284</span><span>RNA → 단백질</span></div>' +
+          '<div class="hs-lab-shelf"></div>' +
+          '<div class="hs-lab-desk"><span class="hs-monitor"></span><span class="hs-beaker"></span><span class="hs-flask"></span></div>' +
+        '</div>' +
+        '<div class="hs-wrap">' +
+          '<div class="hs-head">' +
+            '<div class="hs-mini-prof" aria-hidden="true">' + pixSvg('prof') + '</div>' +
+            '<div class="hs-head-txt">' +
+              '<div class="hs-kicker">대학원 연구실 · 교수님의 특별 시험</div>' +
+              '<div class="hs-title">초고난이도 3문항</div>' +
+              '<div class="hs-sub">한 문항이라도 틀리면 연구실 문은 열리지 않는다.</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hs-body" id="hsBody"></div>' +
+        '</div>' +
+      '</div>';
+    renderHiddenQuestion();
+  }
+  function renderHiddenQuestion() {
+    if (!hiddenStage) return;
+    var body = $('hsBody');
+    if (!body) return;
+    var s = hiddenStage;
+    if (s.pos >= s.qs.length) { renderHiddenResult(); return; }
+    var cur = s.qs[s.pos];
+    var item = cur.item;
+    var order = cur.order;
+    var nextLabel = s.pos + 1 >= s.qs.length ? '결과 보기' : '다음 문제';
+    body.innerHTML = '<div class="hs-card">' +
+      buildQuestionHTML(item, order, s.answered, s.chosen, '<span class="hs-qmeta">문항 ' + (s.pos + 1) + ' / ' + s.qs.length + '</span>', null, nextLabel) +
+      '</div>';
+    bindQuestionEvents(body, function (i) {
+      if (s.answered) return;
+      s.answered = true;
+      s.chosen = i;
+      var ok = order[i] === item.a;
+      if (ok) {
+        s.correct++;
+        SFX.play('correct');
+        burstConfetti(window.innerWidth / 2, window.innerHeight * 0.35, 18);
+      } else {
+        SFX.play('wrong');
+        quakeScreen();
+      }
+      renderHiddenQuestion();
+    }, function () {
+      s.pos++;
+      s.answered = false;
+      s.chosen = null;
+      renderHiddenQuestion();
+    });
+    if (s.answered) {
+      var exEl = body.querySelector('#qExplain');
+      if (exEl && exEl.scrollIntoView) exEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+  function renderHiddenResult() {
+    if (!hiddenStage) return;
+    var body = $('hsBody');
+    if (!body) return;
+    var s = hiddenStage;
+    var allOk = s.correct === s.qs.length;
+    var layer = $('hiddenStage');
+    if (allOk) {
+      lsSet('np_researcher_title', '1');
+      var lv = levelOf(getExp());
+      var tier = nurseTierFor(lv);
+      body.innerHTML =
+        '<div class="hs-result hs-clear">' +
+          '<div class="hs-clear-kicker">대학원 입학 시험 합격!</div>' +
+          '<div class="hs-clear-stage">' +
+            '<div class="hs-clear-nurse" aria-hidden="true">' + pixSvgMulti([{ name: tier.spr }, { name: 'grad_cap' }]) + '</div>' +
+            '<span class="researcher-title big" id="hiddenResearcherTitle">간호 연구자</span>' +
+          '</div>' +
+          '<p class="hs-clear-line">교수님 “...제법이군. 연구실에 와서 함께 연구하지.”</p>' +
+          '<p class="hs-clear-sub">칭호 <b>간호 연구자</b> 획득! 이제 홈과 간호사 시트의 간호사 옆에 금색 타이틀이 표시된다.</p>' +
+          '<div class="next-row"><button class="primary-btn" id="hsExitBtn" type="button">돌아가기</button></div>' +
+        '</div>';
+      SFX.play('badge');
+      updateHeader(false);
+      [0, 220, 460, 720, 980].forEach(function (delay, idx) {
+        setTimeout(function () {
+          if (!hiddenStage) return;
+          if (idx === 0) { centerConfetti(70); SFX.play('level'); }
+          else burstConfetti(window.innerWidth * (0.16 + 0.17 * idx), window.innerHeight * (idx % 2 ? 0.28 : 0.4), 34);
+        }, delay);
+      });
+    } else {
+      body.innerHTML =
+        '<div class="hs-result hs-fail">' +
+          '<div class="hs-fail-stage">' +
+            '<div class="hs-fail-prof" aria-hidden="true">' + pixSvg('prof_angry') +
+              '<div class="hs-fail-flame a">' + pixSvg('flameA') + '</div>' +
+              '<div class="hs-fail-flame b">' + pixSvg('flameB') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hs-fail-shout">대학원은 아직 이르구나</div>' +
+          '<p class="hs-fail-sub">' + s.correct + ' / ' + s.qs.length + ' 정답 · 칭호는 얻지 못했다.</p>' +
+          '<div class="next-row"><button class="primary-btn" id="hsExitBtn" type="button">돌아가기</button></div>' +
+        '</div>';
+      SFX.play('fire');
+      fxParticles = [];
+      if (fxCtx) fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+    if (layer) {
+      var exitBtn = layer.querySelector('#hsExitBtn');
+      if (exitBtn) exitBtn.addEventListener('click', closeHiddenStage);
+    }
+  }
+  function closeHiddenStage() {
+    if (!hiddenStage) return;
+    if (hiddenStage.introTimer) clearTimeout(hiddenStage.introTimer);
+    hiddenStage = null;
+    var layer = $('hiddenStage');
+    if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+    document.body.style.overflow = '';
+    updateHeader(false);
   }
   function getAff() { var v = parseInt(lsGet('np_aff') || '0', 10); return isNaN(v) ? 0 : v; }
   function affHearts(pts) { var n = pts % 5, s = ''; for (var i = 0; i < 5; i++) s += i < n ? '♥' : '♡'; return s; }
@@ -1297,6 +1484,7 @@
     });
     $('summaryBackBtn').addEventListener('click', function () { backToQuizChapters(s); });
     updateQuizProgress();
+    if (n > 0 && c === n) maybeHiddenStage();
   }
 
   /* ================= 통합 사례 ================= */
@@ -1439,6 +1627,7 @@
     });
     $('caseSummaryBack').addEventListener('click', exitCaseRunner);
     updateCaseProgress();
+    if (n > 0 && cor === n) maybeHiddenStage();
   }
 
   /* ================= NANDA ================= */
@@ -1929,6 +2118,7 @@
       '</div>';
     $('mtAgainBtn').addEventListener('click', function () { startMtQuiz(); });
     $('mtSetupBtn').addEventListener('click', function () { mtQuiz = null; renderMtQuiz(); });
+    if (s.qs.length > 0 && s.correct === s.qs.length) maybeHiddenStage();
   }
 
   /* ================= 핵심 술기 · 응급 대처 ================= */

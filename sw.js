@@ -10,14 +10,14 @@
  *  - 완전 킬 스위치: 이 파일 내용을 kill-switch-sw.js 로 덮어써 재배포하면
  *    방문자의 브라우저에서 캐시가 전부 삭제되고 서비스워커가 스스로 해제된다.
  */
-var CACHE_VERSION = 'v1';
+var CACHE_VERSION = 'v2';
 var CACHE_NAME = 'nursing-note-' + CACHE_VERSION;
 var FONT_CACHE = 'nursing-note-fonts-v1';
 var OFFLINE_MAX_AGE_MS = 24 * 60 * 60 * 1000; /* 오프라인 폴백 캐시 최대 24시간 */
 
 var CORE_ASSETS = [
   './', './index.html', './manifest.json',
-  './app.js',
+  './app.js', './data-hidden.js',
   './data-quiz-a.js', './data-quiz-b.js', './data-quiz-c.js',
   './data-cases.js', './data-nanda-1.js', './data-nanda-2.js', './data-nanda-3.js', './data-nanda-4.js',
   './data-labs.js', './data-tools.js', './data-drug.js', './data-prof.js',

@@ -1626,6 +1626,360 @@ body.quake .wrap { animation: quake 0.42s steps(4) both; }
   .hs-silhouette { transform: translateX(-50%) !important; }
 }
 </style>
+</head>
+<style id="expansion-style">
+/* =====================================================================
+   초대형 확장 스타일 (2026-12-28) — 진화 15단계 · 가챠 61종 · 신규 게임 ·
+   퀘스트 · D-day · 통합검색 · 모의고사 · 통계 · 이스터에그 · 이펙트
+   ===================================================================== */
+.hero-util-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.util-btn { appearance: none; font-family: var(--f-ko); font-size: 12px; font-weight: 800; padding: 10px 4px; min-height: 44px; background: var(--sunken); color: var(--cyan); border: 2px solid var(--line); box-shadow: 3px 3px 0 #07061a; cursor: pointer; }
+.util-btn.on { color: #1b1033; background: var(--yellow); border-color: var(--edge); }
+.util-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #07061a; }
+.hero-lamp { width: 18px; flex-shrink: 0; filter: drop-shadow(0 0 5px rgba(255, 217, 61, 0.95)); animation: lampGlow 1.4s steps(2) infinite; }
+.hero-lamp svg { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.quick-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.quick-row .pill-btn { flex: 1; min-width: 130px; justify-content: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.games-tool-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.games-tool-note { font-family: var(--f-read); font-size: 11.5px; color: var(--dim); }
+.bgm-btn.off { color: var(--faint); }
+
+/* 연속학습 불꽃 성장 */
+.streak-pill .flame { display: inline-block; }
+.streak-pill.flame-1 .flame { font-size: 18px; }
+.streak-pill.flame-2 .flame { font-size: 22px; filter: drop-shadow(0 0 6px rgba(255, 166, 61, 0.9)); }
+.streak-pill.flame-3 .flame { font-size: 26px; filter: drop-shadow(0 0 10px rgba(255, 98, 114, 0.95)); animation: flameFlick 0.8s steps(2) infinite; }
+
+/* 진화 15단계 */
+.hero-nurse[data-tier="14"], .hero-nurse[data-tier="15"] { filter: drop-shadow(0 0 7px rgba(255, 225, 110, 0.9)); }
+.tier-card.final { border-color: #fff1a8; }
+.tier-card.final .tier-name { color: #fff1a8; text-shadow: 0 0 8px rgba(255, 217, 61, 0.8); }
+.ns-hero-spr.final { box-shadow: 0 0 18px rgba(255, 217, 61, 0.65); }
+.egg-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.egg-chip { font-family: var(--f-ko); font-size: 10px; font-weight: 800; padding: 2px 6px; background: #2a2008; border: 1px solid #8c7620; color: var(--yellow); }
+
+/* 간호사 스테이지: 무기 · 이펙트 */
+.nurse-stage .nurse-tool { position: absolute; left: 0; bottom: 0; width: calc(var(--ns) * 0.3); z-index: 3; filter: drop-shadow(1px 1px 0 #07061a); }
+.nurse-stage .nurse-tool svg { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.nurse-stage .nurse-fx { position: absolute; z-index: 4; pointer-events: none; }
+.nurse-stage .nurse-fx svg { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.nurse-fx.fx-iv { left: calc(var(--ns) * -0.14); bottom: 0; width: calc(var(--ns) * 0.26); filter: drop-shadow(1px 1px 0 #07061a); }
+.nurse-fx.fx-mug { right: calc(var(--ns) * 0.22); bottom: 0; width: calc(var(--ns) * 0.26); filter: drop-shadow(1px 1px 0 #07061a); }
+.nurse-fx.fx-chart { right: 0; bottom: calc(var(--ns) * 0.52); width: calc(var(--ns) * 0.28); filter: drop-shadow(0 0 5px rgba(255, 217, 61, 0.85)); }
+.nurse-fx.fx-bolt { right: 0; top: 0; width: calc(var(--ns) * 0.3); animation: fxFlick 0.5s steps(2) infinite; filter: drop-shadow(0 0 4px #3ae8ff); }
+.nurse-fx.fx-halo { left: 50%; top: calc(var(--ns) * -0.14); width: calc(var(--ns) * 0.62); height: calc(var(--ns) * 0.2); transform: translateX(-50%); border-radius: 50%; border: 3px solid #ffd93d; box-shadow: 0 0 8px #ffd93d; opacity: 0.9; }
+.nurse-fx.fx-halo_gold { left: 50%; top: calc(var(--ns) * -0.2); width: calc(var(--ns) * 0.8); height: calc(var(--ns) * 0.26); transform: translateX(-50%); border-radius: 50%; border: 3px solid #fff1a8; box-shadow: 0 0 14px #ffd93d, 0 0 28px rgba(255, 217, 61, 0.6); animation: haloPulse 1.3s steps(3) infinite; }
+.nurse-fx.fx-sparkle::before, .nurse-fx.fx-sparkle::after { content: "✦"; position: absolute; font-size: calc(var(--ns) * 0.34); color: #fff1a8; text-shadow: 0 0 6px #ffd93d; animation: sparkleTw 1.1s steps(3) infinite; }
+.nurse-fx.fx-sparkle::before { right: calc(var(--ns) * 0.1); top: calc(var(--ns) * 0.05); }
+.nurse-fx.fx-sparkle::after { left: calc(var(--ns) * -0.05); top: calc(var(--ns) * 0.5); animation-delay: 0.5s; }
+.nurse-fx.fx-hearts::before { content: "♥"; position: absolute; left: 0; bottom: 60%; font-size: calc(var(--ns) * 0.32); color: #ff5fa2; animation: heartFloat 1.8s steps(6) infinite; }
+.nurse-fx.fx-hearts::after { content: "♥"; position: absolute; right: 0; bottom: 40%; font-size: calc(var(--ns) * 0.26); color: #ff9ac4; animation: heartFloat 1.8s steps(6) 0.8s infinite; }
+.nurse-fx.fx-sakura::before { content: "✿"; position: absolute; left: 0; top: 0; font-size: calc(var(--ns) * 0.3); color: #ffb3c8; animation: sakuraFall 2.4s steps(8) infinite; }
+.nurse-fx.fx-sakura::after { content: "✿"; position: absolute; right: 0; top: -10%; font-size: calc(var(--ns) * 0.24); color: #ff8fb0; animation: sakuraFall 2.4s steps(8) 1.1s infinite; }
+.nurse-fx.fx-rainbow { inset: calc(var(--ns) * -0.12); border-radius: 8px; border: 2px solid transparent; background: conic-gradient(from 0deg, #ff5fa2, #ffd93d, #5cf28f, #3ae8ff, #b191ff, #ff5fa2) border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: rainbowSpin 3s linear infinite; opacity: 0.9; }
+@keyframes fxFlick { 50% { opacity: 0.35; } }
+@keyframes haloPulse { 50% { transform: translateX(-50%) scale(1.08); opacity: 1; } }
+@keyframes sparkleTw { 50% { opacity: 0.3; transform: scale(0.7) rotate(20deg); } }
+@keyframes heartFloat { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(calc(var(--ns) * -0.9)); opacity: 0; } }
+@keyframes sakuraFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(calc(var(--ns) * 1.3)) rotate(120deg); opacity: 0; } }
+@keyframes rainbowSpin { to { filter: hue-rotate(360deg); } }
+
+/* 신규 배경 7종 */
+.bg-or { background: linear-gradient(180deg, #123a4a 0 42%, #0c2530 42% 100%); overflow: hidden; }
+.bg-or::after { content: ""; position: absolute; left: 50%; top: 8%; width: 42%; height: 14%; transform: translateX(-50%); background: radial-gradient(circle, #b8fff4, #3ae8ff 60%, transparent 75%); border-radius: 50%; }
+.bg-icu { background: repeating-linear-gradient(0deg, #17283b 0 7px, #101d2f 7px 14px); overflow: hidden; }
+.bg-icu::after { content: ""; position: absolute; left: 8%; top: 12%; width: 30%; height: 20%; background: #0a1a20; border: 2px solid #5cf28f; box-shadow: 4px 0 0 #06120f; }
+.bg-night { background: linear-gradient(180deg, #0b1030 0 55%, #141a4a 55% 100%); overflow: hidden; }
+.bg-night::after { content: ""; position: absolute; left: 12%; top: 10%; width: 18%; height: 16%; background: radial-gradient(circle at 35% 35%, #fff1a8 0 22%, transparent 24%), radial-gradient(circle at 70% 60%, #fff 0 8%, transparent 10%); }
+.bg-lab { background: repeating-linear-gradient(90deg, #2a3a5a 0 6px, #22304a 6px 12px); overflow: hidden; }
+.bg-lab::after { content: ""; position: absolute; left: 10%; top: 14%; width: 34%; height: 18%; background: linear-gradient(90deg, #ffd93d 0 24%, #3ae8ff 24% 48%, #ff5fa2 48% 72%, #5cf28f 72%); border: 2px solid #07061a; }
+.bg-cherry { background: linear-gradient(180deg, #ffd7e6 0 45%, #ff9ebb 45% 100%); overflow: hidden; }
+.bg-cherry::after { content: ""; position: absolute; left: 12%; top: 12%; width: 26%; height: 18%; background: #fff; border: 2px solid #07061a; }
+.bg-beach { background: linear-gradient(180deg, #7ad7ff 0 40%, #ffe9a8 40% 72%, #e0b97a 72% 100%); overflow: hidden; }
+.bg-beach::after { content: ""; position: absolute; left: 58%; top: 8%; width: 20%; height: 16%; background: #ffd93d; border-radius: 50%; border: 2px solid #07061a; }
+.bg-space { background: radial-gradient(circle at 30% 25%, #4a2a8a, #120a3a 70%); overflow: hidden; }
+.bg-space::after { content: ""; position: absolute; left: 56%; top: 18%; width: 22%; height: 22%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffd93d, #b191ff 70%); }
+
+/* 가챠 확장 */
+.gacha-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.shard-pill { border-color: #5a51c9; color: #c7c1ff; }
+.gacha-progress { display: flex; flex-direction: column; gap: 4px; }
+.gp-top { display: flex; align-items: baseline; gap: 8px; font-family: var(--f-ko); font-size: 12px; font-weight: 800; color: var(--dim); }
+.gp-top b { color: var(--yellow); font-family: var(--f-pix); font-size: 12px; }
+.gacha-banner { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; background: linear-gradient(90deg, #2a1a5a, #1a1448); border: 2px solid var(--line2); }
+.gacha-banner b { font-family: var(--f-ko); font-size: 13px; font-weight: 800; color: var(--yellow); }
+.gacha-banner span { font-family: var(--f-read); font-size: 11.5px; color: var(--ink); }
+.gacha-banner em { font-family: var(--f-ko); font-size: 10.5px; font-style: normal; color: var(--cyan); }
+.gacha-banner.banner-newyear { border-color: #ff5fa2; }
+.gacha-banner.banner-d100 { border-color: #5cf28f; }
+.gacha-banner.banner-birthday { border-color: var(--yellow); }
+.gacha-btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.gacha-btn-row .primary-btn, .gacha-btn-row .pill-btn { min-height: 44px; width: 100%; font-size: 12.5px; padding: 8px 4px; }
+.gacha-set-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.gacha-set-chip { font-family: var(--f-ko); font-size: 10.5px; font-weight: 800; padding: 4px 7px; border: 2px solid var(--line); background: var(--sunken2); color: var(--faint); }
+.gacha-set-chip.on { border-color: #8c7620; color: var(--yellow); background: #2a2008; }
+.gacha-tier-tag { font-family: var(--f-ko); font-size: 9.5px; font-weight: 800; padding: 1px 5px; border: 1px solid var(--line2); color: var(--dim); background: var(--sunken2); }
+.gacha-tier-tag.t1 { color: #c3bdf3; border-color: #5a51c9; }
+.gacha-tier-tag.t2 { color: #04202a; background: #3ae8ff; border-color: #0c7d8f; }
+.gacha-tier-tag.t3 { color: #fff; background: #6a3fd1; border-color: #b191ff; }
+.gacha-tier-tag.t4 { color: #1b1033; background: #ffd93d; border-color: #8c7620; }
+.gacha-tier-tag.t5 { color: #fff; background: linear-gradient(90deg, #ff5fa2, #ffd93d, #3ae8ff); border-color: #fff; }
+.gacha-item.t2 { border-color: #1c6e7a; }
+.gacha-item.t3 { border-color: #6a3fd1; }
+.gacha-item.t4 { border-color: #8c7620; box-shadow: 2px 2px 0 #07061a, 0 0 8px rgba(255, 217, 61, 0.35); }
+.gacha-item.t5 { border-color: #ff5fa2; box-shadow: 2px 2px 0 #07061a, 0 0 10px rgba(255, 95, 162, 0.55); }
+.gacha-item.locked .gacha-preview svg { filter: brightness(0) opacity(0.55); }
+.gacha-item.locked.silhouette { opacity: 0.7; }
+.gacha-reveal { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; }
+.gacha-reveal.t1 { border-color: #5a51c9; }
+.gacha-reveal.t2 { border-color: #3ae8ff; box-shadow: 4px 4px 0 #07061a, 0 0 12px rgba(58, 232, 255, 0.45); }
+.gacha-reveal.t3 { border-color: #b191ff; box-shadow: 4px 4px 0 #07061a, 0 0 16px rgba(177, 145, 255, 0.6); }
+.gacha-reveal.t4 { border-color: #ffd93d; box-shadow: 4px 4px 0 #07061a, 0 0 20px rgba(255, 217, 61, 0.7); }
+.gacha-reveal.t5 { border-color: #ff5fa2; box-shadow: 4px 4px 0 #07061a, 0 0 24px rgba(255, 95, 162, 0.85); }
+.gacha-reveal.t4 .gacha-reveal-txt b { color: #ffd93d; }
+.gacha-reveal.t5 .gacha-reveal-txt b { color: #ff9ac4; text-shadow: 0 0 8px #ff5fa2; }
+.gacha-reveal .pity-tag { font-style: normal; color: #ff5fa2; }
+.gacha-beam { position: absolute; right: -30%; top: -120%; width: 60%; height: 340%; transform: rotate(24deg); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent); animation: beamSweep 1.2s steps(6) 2; pointer-events: none; }
+.gacha-beam.t4 { background: linear-gradient(90deg, transparent, rgba(255, 217, 61, 0.55), transparent); }
+.gacha-beam.t5 { background: linear-gradient(90deg, transparent, rgba(255, 95, 162, 0.65), transparent); }
+@keyframes beamSweep { 0% { right: 110%; } 100% { right: -70%; } }
+.gacha-cards { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.gacha-cards.multi { grid-template-columns: 1fr 1fr; }
+.gacha-cards.multi .gacha-reveal { flex-direction: column; text-align: center; gap: 4px; padding: 8px 6px; }
+.gacha-cards.multi .gacha-reveal-spr { --ns: 36px; }
+.gacha-cards.multi .gacha-reveal-txt { align-items: center; }
+.gacha-cards.multi .gacha-reveal-txt b { font-size: 12px; }
+.gacha-cards.multi .gacha-reveal-txt em { display: none; }
+.gacha-cards .gacha-reveal.pop { animation: revealPop 0.5s steps(4) both; }
+.capsule-anim { display: flex; align-items: center; justify-content: center; gap: 14px; height: 86px; position: relative; }
+.capsule-anim.play { animation: capsuleHide 0.01s linear 1.12s forwards; }
+@keyframes capsuleHide { to { height: 0; opacity: 0; overflow: hidden; margin: 0; } }
+.capsule-machine { position: relative; width: 56px; height: 76px; }
+.capsule-anim.play .capsule-machine { animation: machineShake 0.55s steps(6) 2; }
+.cm-top { position: absolute; left: 8px; top: 0; width: 40px; height: 12px; background: #3ae8ff; border: 3px solid #07061a; }
+.cm-glass { position: absolute; left: 6px; top: 12px; width: 44px; height: 34px; background: radial-gradient(circle at 30% 40%, #ff7fb0 0 9px, #ffd93d 9px 16px, #3ae8ff 16px 22px, #191545 22px); border: 3px solid #07061a; border-radius: 6px 6px 14px 14px; }
+.cm-knob { position: absolute; left: 20px; top: 50px; width: 16px; height: 14px; background: #ffd93d; border: 3px solid #07061a; }
+.cm-base { position: absolute; left: 2px; bottom: 0; width: 52px; height: 14px; background: #ff5fa2; border: 3px solid #07061a; }
+.capsule { position: relative; width: 30px; height: 38px; }
+.capsule-anim.play .capsule { animation: capsuleDrop 1.05s steps(8) both; }
+.capsule .cap-top { position: absolute; left: 0; top: 0; width: 30px; height: 18px; background: #ffd93d; border: 3px solid #07061a; border-radius: 15px 15px 0 0; }
+.capsule .cap-bot { position: absolute; left: 0; top: 18px; width: 30px; height: 20px; background: #f6f7ff; border: 3px solid #07061a; border-radius: 0 0 15px 15px; }
+@keyframes machineShake { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(-2px); } }
+@keyframes capsuleDrop { 0% { transform: translate(-40px, -34px) rotate(0); opacity: 0; } 45% { transform: translate(-16px, -8px) rotate(120deg); opacity: 1; } 80% { transform: translate(0, 0) rotate(240deg); } 100% { transform: translate(0, 0) rotate(240deg) scale(1.08); } }
+.mythic-fx { position: fixed; inset: 0; z-index: 650; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(255, 95, 162, 0.35), rgba(11, 9, 32, 0.86) 70%); animation: mythicIn 2.4s steps(8) both; pointer-events: none; }
+.mythic-text { font-family: var(--f-pix); font-size: 34px; color: #fff; text-shadow: 4px 0 #ff5fa2, -4px 0 #3ae8ff, 0 4px #ffd93d, 0 0 22px #ff5fa2; letter-spacing: 2px; animation: mythicPop 0.7s steps(4) both; }
+.mythic-sub { margin-top: 12px; font-family: var(--f-ko); font-size: 18px; font-weight: 800; color: #ffd93d; text-shadow: 2px 2px 0 #07061a; }
+@keyframes mythicIn { 0% { opacity: 0; } 12% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes mythicPop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+/* 신규 게임 */
+.game-card[data-game="ecg"] { --g-accent: #5cf28f; }
+.game-card[data-game="memory"] { --g-accent: #b191ff; }
+.game-card[data-game="triage"] { --g-accent: #ff6272; }
+.game-card[data-game="anatomy"] { --g-accent: #3ae8ff; }
+.game-card[data-game="relay"] { --g-accent: #ffa63d; }
+.ecg-wrap { position: relative; background: #06170f; border: 2px solid #1f6f56; margin-bottom: 10px; padding: 4px; }
+.ecg-svg { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.ecg-qleft { position: absolute; right: 6px; top: 6px; font-family: var(--f-ko); font-size: 11px; font-weight: 800; color: var(--cyan); background: rgba(6, 23, 15, 0.85); padding: 2px 6px; border: 1px solid #1f6f56; }
+.ecg-qleft b { font-family: var(--f-pix); font-size: 11px; color: var(--yellow); }
+.triage-badge { display: inline-block; margin-bottom: 8px; font-family: var(--f-ko); font-size: 11.5px; font-weight: 800; color: #fff; background: #7a1f2c; border: 2px solid var(--edge); padding: 3px 8px; }
+.game-clue { margin: 2px 0 10px; padding: 8px 10px; background: var(--sunken2); border-left: 4px solid var(--cyan); font-family: var(--f-read); font-size: 13px; color: var(--ink); }
+.memory-hint { font-family: var(--f-read); font-size: 12px; color: var(--dim); margin-bottom: 8px; line-height: 1.5; }
+.memory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mem-card { position: relative; appearance: none; font: inherit; min-height: 86px; padding: 8px; background: linear-gradient(180deg, #2b235f, #141040); border: 3px solid var(--line2); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; box-shadow: 3px 3px 0 #07061a; }
+.mem-card .mem-back { font-family: var(--f-pix); font-size: 26px; color: var(--cyan); }
+.mem-card .mem-face { display: none; font-family: var(--f-ko); font-size: 14px; font-weight: 800; line-height: 1.3; word-break: keep-all; }
+.mem-card.open { background: #211a66; border-color: var(--cyan); }
+.mem-card.open .mem-back { display: none; }
+.mem-card.open .mem-face { display: block; }
+.mem-card.matched { background: #0f3323; border-color: var(--green); }
+.mem-card.matched .mem-face { color: var(--green); }
+.mem-card.wrong { border-color: var(--red); animation: shakeX 0.3s steps(2); }
+.anatomy-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.anatomy-prompt { font-family: var(--f-ko); font-size: 16px; font-weight: 800; color: var(--yellow); text-align: center; text-shadow: 2px 2px 0 #07061a; }
+.anatomy-prompt small { color: var(--cyan); font-size: 12px; }
+.anatomy-stage { position: relative; width: 200px; max-width: 78vw; aspect-ratio: 200 / 320; background: var(--sunken2); border: 2px solid var(--line); box-shadow: 4px 4px 0 #07061a; }
+.body-svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.ana-dots { position: absolute; inset: 0; }
+.hotspot { position: absolute; width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: 50%; background: #ffd93d; border: 3px solid #07061a; padding: 0; cursor: pointer; box-shadow: 0 0 0 5px rgba(255, 217, 61, 0.25); }
+.hotspot::after { content: none; }
+.hotspot:hover, .hotspot:focus-visible { background: #fff1a8; }
+.hotspot.hit { background: var(--green); box-shadow: 0 0 0 8px rgba(92, 242, 143, 0.35); }
+.hotspot.miss { background: var(--red); box-shadow: 0 0 0 8px rgba(255, 98, 114, 0.35); }
+.ana-fb { min-height: 20px; width: 100%; }
+.relay-chain { display: inline-block; margin-bottom: 8px; font-family: var(--f-ko); font-size: 11.5px; font-weight: 800; color: var(--orange); background: var(--sunken2); border: 2px solid #8c5a20; padding: 3px 8px; }
+.relay-chain b { color: var(--yellow); }
+
+/* 퀘스트 */
+#questPanel { display: flex; flex-direction: column; gap: 6px; }
+.quest-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-family: var(--f-ko); font-size: 13px; font-weight: 800; color: var(--yellow); }
+.quest-head span { font-size: 11px; color: var(--dim); font-weight: 700; }
+.quest-item, .quest-week { display: flex; align-items: center; gap: 8px; background: var(--sunken2); border: 2px solid var(--line); padding: 7px 9px; }
+.quest-item.done { opacity: 0.75; border-color: #2f7a52; }
+.quest-item .qmain, .quest-week .qmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.quest-item b, .quest-week b { font-family: var(--f-ko); font-size: 12px; font-weight: 800; color: #fff; }
+.qprog { font-family: var(--f-read); font-size: 11px; color: var(--dim); }
+.quest-claim { flex-shrink: 0; }
+.quest-claim:disabled { opacity: 0.5; }
+.quest-claimed { font-family: var(--f-ko); font-size: 11px; font-weight: 800; color: var(--green); flex-shrink: 0; }
+.quest-week { border-color: #8c5a20; background: #1f1a10; }
+
+/* 통합검색 · 설정 · 통계 · 오늘의 한 문제 시트 */
+.search-results { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.search-item { appearance: none; font: inherit; text-align: left; display: flex; gap: 8px; align-items: flex-start; width: 100%; background: var(--sunken2); border: 2px solid var(--line); padding: 9px 10px; color: var(--ink); cursor: pointer; }
+.search-item:active { transform: translateY(2px); }
+.search-badge { flex-shrink: 0; font-family: var(--f-ko); font-size: 10px; font-weight: 800; padding: 2px 5px; background: var(--sunken); border: 1px solid var(--line2); color: var(--cyan); white-space: nowrap; }
+.search-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.search-main b { font-family: var(--f-ko); font-size: 12.5px; font-weight: 800; color: #fff; }
+.search-main small { font-family: var(--f-read); font-size: 11.5px; color: var(--dim); line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.setting-block { display: flex; flex-direction: column; gap: 6px; background: var(--sunken2); border: 2px solid var(--line); padding: 10px; margin-bottom: 8px; }
+.setting-block label { font-family: var(--f-ko); font-size: 12px; font-weight: 800; color: var(--cyan); }
+.setting-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.setting-row input { flex: 1; min-width: 140px; min-height: 44px; padding: 8px 10px; background: var(--sunken); border: 2px solid var(--line); color: var(--ink); font-family: var(--f-read); font-size: 14px; color-scheme: dark; }
+.setting-row .mini-btn, .setting-row .pill-btn { min-height: 44px; }
+.setting-note { font-family: var(--f-read); font-size: 11.5px; color: var(--dim); line-height: 1.55; margin: 0; }
+.daily-q-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.daily-q-reward { font-family: var(--f-ko); font-size: 11px; font-weight: 800; color: var(--yellow); }
+.stats-top { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.stats-kpi { background: var(--sunken2); border: 2px solid var(--line); padding: 8px 4px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.stats-kpi b { font-family: var(--f-pix); font-size: 12px; color: var(--yellow); }
+.stats-kpi span { font-family: var(--f-ko); font-size: 10px; font-weight: 700; color: var(--dim); }
+.stats-section-title { font-family: var(--f-ko); font-size: 12.5px; font-weight: 800; color: var(--cyan); margin: 12px 0 6px; }
+.stat-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.stat-name { width: 52px; flex-shrink: 0; font-family: var(--f-ko); font-size: 11.5px; font-weight: 800; color: #fff; }
+.stat-bar { flex: 1; height: 12px; background: var(--sunken2); border: 2px solid var(--line); overflow: hidden; }
+.stat-bar i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--cyan) 0 7px, #0b0922 7px 9px); }
+.stat-val { width: 76px; flex-shrink: 0; text-align: right; font-family: var(--f-ko); font-size: 11.5px; font-weight: 800; color: var(--yellow); }
+.stat-val small { color: var(--dim); font-weight: 700; }
+.stat-weak { margin-top: 8px; padding: 8px 10px; background: #2a2008; border: 2px solid #8c7620; font-family: var(--f-read); font-size: 12px; color: #ffe28a; line-height: 1.5; }
+.week-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; align-items: end; height: 120px; background: var(--sunken2); border: 2px solid var(--line); padding: 8px 6px 6px; }
+.stat-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; height: 100%; }
+.stat-col-v { font-family: var(--f-pix); font-size: 8.5px; color: var(--yellow); }
+.stat-col-bar { flex: 1; width: 100%; display: flex; align-items: flex-end; background: var(--sunken); border: 1px solid var(--line); }
+.stat-col-bar i { display: block; width: 100%; background: repeating-linear-gradient(0deg, var(--green) 0 5px, #0b0922 5px 7px); }
+.stat-col-d { font-family: var(--f-ko); font-size: 9.5px; font-weight: 700; color: var(--dim); }
+.stat-foot { margin-top: 8px; font-family: var(--f-read); font-size: 11px; color: var(--faint); line-height: 1.5; }
+.mock-top-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.mock-sub-list { margin-top: 4px; }
+.prof-token-row { margin-top: 8px; }
+.pp-token { font-family: var(--f-ko); font-size: 10px; font-weight: 800; color: var(--cyan); border: 1px solid var(--line2); padding: 1px 5px; margin-left: 4px; }
+
+/* 이펙트: 콤보 글로우 · 보스 균열 · 레인보우 · 하트 폭발 · 교수 댄스 · 밤 배너 */
+.fx-edge { position: fixed; inset: 0; z-index: 590; pointer-events: none; animation: edgePulse 1.5s steps(6) both; }
+.fx-edge.level-1 { box-shadow: inset 0 0 42px 6px rgba(58, 232, 255, 0.55); }
+.fx-edge.level-2 { box-shadow: inset 0 0 60px 12px rgba(255, 166, 61, 0.65); }
+.fx-edge.level-3 { box-shadow: inset 0 0 80px 18px rgba(255, 95, 162, 0.75); }
+@keyframes edgePulse { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+.boss-arena.cracked::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 44%, rgba(255, 255, 255, 0.55) 45%, transparent 46%), linear-gradient(65deg, transparent 61%, rgba(255, 255, 255, 0.4) 62%, transparent 63%), linear-gradient(150deg, transparent 28%, rgba(255, 98, 114, 0.5) 29%, transparent 30%); opacity: 0.85; }
+.boss-arena.crack-flash { animation: crackFlash 0.5s steps(3); }
+@keyframes crackFlash { 0% { filter: brightness(1); } 40% { filter: brightness(1.8) saturate(1.4); } 100% { filter: brightness(1); } }
+body.rainbow-mode .hero, body.rainbow-mode .card { outline: 3px solid #ff5fa2; animation: rainbowEdge 1.4s steps(7) infinite; }
+@keyframes rainbowEdge { 0% { outline-color: #ff5fa2; } 16% { outline-color: #ffa63d; } 33% { outline-color: #ffd93d; } 50% { outline-color: #5cf28f; } 66% { outline-color: #3ae8ff; } 83% { outline-color: #b191ff; } 100% { outline-color: #ff5fa2; } }
+.heart-burst { position: fixed; left: 50%; top: 44%; z-index: 640; pointer-events: none; width: 10px; height: 10px; }
+.heart-p { position: absolute; font-size: 26px; color: #ff5fa2; text-shadow: 2px 2px 0 #07061a; animation: heartBurst 1.3s steps(8) both; animation-delay: calc(var(--i) * 0.03s); transform: rotate(calc(var(--i) * 30deg)) translateY(0); }
+@keyframes heartBurst { 0% { opacity: 1; transform: rotate(calc(var(--i) * 30deg)) translateY(0) scale(0.4); } 40% { opacity: 1; } 100% { opacity: 0; transform: rotate(calc(var(--i) * 30deg)) translateY(-130px) scale(1.2); } }
+.pp-face.dance svg { animation: profDance 0.48s steps(2) infinite; }
+@keyframes profDance { 0% { transform: translate(-3px, 0) rotate(-8deg); } 50% { transform: translate(3px, -4px) rotate(8deg); } 100% { transform: translate(-3px, 0) rotate(-8deg); } }
+.sigh-layer { position: fixed; inset: 0; z-index: 640; display: flex; align-items: center; justify-content: center; background: rgba(7, 6, 26, 0.72); animation: sigFade 2.2s steps(6) both; pointer-events: none; }
+@keyframes sigFade { 0% { opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+.sigh-stage { display: flex; flex-direction: column; align-items: center; gap: 8px; background: #191545; border: 3px solid var(--line2); box-shadow: 5px 5px 0 #07061a; padding: 16px 18px; }
+.sigh-prof { width: 84px; } .sigh-prof svg { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.sigh-bubble { font-family: var(--f-ko); font-size: 15px; font-weight: 800; color: #fff; }
+.sigh-sub { font-family: var(--f-read); font-size: 12px; color: var(--yellow); }
+.night-banner { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; padding: 9px 10px; background: linear-gradient(90deg, #141a4a, #2a1a5a); border: 2px solid var(--violet); font-family: var(--f-ko); font-size: 12px; font-weight: 800; color: #e7e3ff; text-align: center; }
+.night-banner b { color: var(--yellow); }
+body.night-shift { background-color: #070618; }
+@media (hover: hover) and (pointer: fine) {
+  .util-btn:hover, .search-item:hover, .mem-card:hover { border-color: var(--cyan); filter: brightness(1.08); }
+  .tier-card:hover { border-color: var(--cyan); }
+}
+@media (max-width: 380px) {
+  .stats-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gacha-cards.multi { grid-template-columns: 1fr 1fr; }
+}
+
+</style>
+<style id="expansion2-style">
+/* 글자 크기 */
+html[data-fontsize="large"] .q-text, html[data-fontsize="large"] .game-q { font-size: 20.5px; }
+html[data-fontsize="large"] .opt { font-size: 17px; }
+html[data-fontsize="large"] .explain { font-size: 16px; }
+html[data-fontsize="large"] .flash-q { font-size: 17.5px; }
+html[data-fontsize="large"] .flash-a { font-size: 16px; }
+html[data-fontsize="large"] .ph-v, html[data-fontsize="large"] .dx-def, html[data-fontsize="large"] .mt-def, html[data-fontsize="large"] .lab-note, html[data-fontsize="large"] .sk-steps li span, html[data-fontsize="large"] .sk-scene { font-size: 1.08em; }
+html[data-fontsize="large"] .prof-q { font-size: 1.12em; }
+html[data-fontsize="small"] .q-text, html[data-fontsize="small"] .game-q { font-size: 15px; }
+html[data-fontsize="small"] .opt { font-size: 13.5px; }
+html[data-fontsize="small"] .explain { font-size: 13px; }
+html[data-fontsize="small"] .flash-q { font-size: 14px; }
+html[data-fontsize="small"] .flash-a { font-size: 12.5px; }
+
+/* 라이트 모드 */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2efff; --panel: #ffffff; --panel2: #f3f0ff; --sunken: #ece8ff; --sunken2: #e3ddff;
+  --edge: #2a245c; --line: #b9b1e8; --line2: #7c71d0;
+  --ink: #1b1545; --dim: #463f7a; --faint: #6f68a3;
+  --cyan: #0a6f85; --pink: #c2185b; --yellow: #7c5a00; --green: #117a43; --red: #b32636; --orange: #9a5400; --violet: #5a3fbd;
+}
+html[data-theme="light"] body { background-color: #f2efff; color: #1b1545; }
+html[data-theme="light"] .hero { background: linear-gradient(180deg, #efeaff, #ded7ff 60%, #d5cdff); color: #1b1545; box-shadow: 0 0 0 2px #7c71d0, 6px 6px 0 #b9b1e8; }
+html[data-theme="light"] .hero h1, html[data-theme="light"] .hero-sub, html[data-theme="light"] .hero-stat-val, html[data-theme="light"] .hero-stat-label,
+html[data-theme="light"] .card-title, html[data-theme="light"] .subj-name, html[data-theme="light"] .chap-name, html[data-theme="light"] .q-text,
+html[data-theme="light"] .game-q, html[data-theme="light"] .flash-q, html[data-theme="light"] .gacha-name, html[data-theme="light"] .quest-item b,
+html[data-theme="light"] .tier-name, html[data-theme="light"] .ph-name, html[data-theme="light"] .sk-title, html[data-theme="light"] .case-title,
+html[data-theme="light"] .mt-ko, html[data-theme="light"] .lab-name, html[data-theme="light"] .flash-card .flash-q { color: #1b1545 !important; text-shadow: none !important; }
+html[data-theme="light"] .explain { background: #f5f3ff; color: #1b1545; }
+html[data-theme="light"] .opt.correct { background: #d9f7e4; color: #0d3a22; }
+html[data-theme="light"] .opt.wrong { background: #ffe0e4; color: #5c1622; }
+html[data-theme="light"] .bar-track, html[data-theme="light"] .prog { background: #e3ddff; }
+html[data-theme="light"] .gacha-reveal { background: linear-gradient(180deg, #f3f0ff, #e8e3ff); }
+html[data-theme="light"] .gacha-reveal-txt b { color: #1b1545; }
+html[data-theme="light"] .gacha-item { color: #1b1545; }
+html[data-theme="light"] .sheet { background: #fbfaff; }
+
+/* 통계 추가 · 검색 추가 · 설정 추가 */
+.stats-meta-row { font-family: var(--f-read); font-size: 12px; color: var(--dim); margin-top: 8px; line-height: 1.5; }
+.stats-meta-row b { color: var(--yellow); }
+.stat-weak-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; margin-bottom: 5px; background: var(--sunken2); border: 1px solid var(--line); font-family: var(--f-read); font-size: 12px; color: var(--ink); }
+.heat-grid { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; }
+.heat-cell { display: block; aspect-ratio: 1 / 1; border: 1px solid var(--line); background: var(--sunken2); }
+.heat-cell.heat-1 { background: #1f5a3a; } .heat-cell.heat-2 { background: #2f8f56; } .heat-cell.heat-3 { background: #5cf28f; } .heat-cell.heat-4 { background: #ffd93d; }
+.recent-label { font-family: var(--f-ko); font-size: 11px; font-weight: 800; color: var(--dim); display: inline-flex; align-items: center; padding-right: 4px; white-space: nowrap; }
+.opt.sel { border-color: var(--cyan); background: #14374a; }
+.backup-area { width: 100%; min-height: 76px; margin-top: 8px; padding: 8px; background: var(--sunken); border: 2px solid var(--line); color: var(--ink); font-family: var(--f-read); font-size: 11.5px; resize: vertical; }
+.mini-btn.danger { color: #ffb3bc; border-color: #7a2a36; }
+.mini-btn.danger-armed { background: #7a1f2c; color: #fff; }
+.pill-btn.active { background: var(--yellow); color: #1b1033; border-color: var(--edge); }
+</style>
+<style id="expansion3-style">
+.onb-emoji { font-size: 54px; text-align: center; margin: 10px 0 4px; }
+.onb-title { font-family: var(--f-ko); font-size: 20px; font-weight: 800; color: var(--yellow); text-align: center; }
+.onb-desc { margin: 10px 0 6px; font-family: var(--f-read); font-size: 14.5px; line-height: 1.7; color: var(--ink); }
+.onb-dots { display: flex; justify-content: center; gap: 6px; margin: 8px 0 4px; }
+.onb-dots i { width: 9px; height: 9px; background: var(--line); display: block; }
+.onb-dots i.on { background: var(--yellow); }
+.help-block { margin-bottom: 14px; }
+.help-block h3 { margin: 0 0 6px; font-family: var(--f-ko); font-size: 14.5px; font-weight: 800; color: var(--yellow); }
+.help-block ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-family: var(--f-read); font-size: 12.5px; line-height: 1.6; color: var(--ink); }
+.help-block b { color: var(--cyan); }
+.ana-dots { pointer-events: none; }
+.ana-dots .hotspot { pointer-events: none; }
+.ana-dots .hotspot:focus-visible { pointer-events: none; }
+.ana-stage { cursor: pointer; }
+[tabindex]:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.tier-card:focus-visible, .search-item:focus-visible, .mem-card:focus-visible, .util-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .capsule-anim.play .capsule-machine, .capsule-anim.play .capsule, .capsule-anim.play .capsule .cap-top, .capsule-anim.play .capsule .cap-bot,
+  .gacha-reveal.pop, .gacha-beam, .mythic-text, .mythic-fx, .heart-p, .heart-burst, .fx-edge, .sigh-layer, .fx-toast, .combo-pop, .levelup, .evo-toast,
+  .nurse-fx, .nurse-fx::before, .nurse-fx::after, .pp-face.dance svg, .sigh-prof svg,
+  body.rainbow-mode .hero, body.rainbow-mode .card, .night-banner, .hero-nurse.evolve, .boss-arena.crack-flash {
+    animation: none !important;
+  }
+  .capsule-anim.play { animation: none !important; }
+  .mythic-fx { opacity: 1; }
+}
+</style>
 <style id="ext-style">
 /* =====================================================================
    외부 배포판 확장 CSS (원본 mini-apps/nursing-prep/index.html 스타일 뒤에 덧붙임)
@@ -1779,7 +2133,6 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 </style>
-</head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="glyph-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><rect x="3" y="4" width="2" height="4"/><rect x="3" y="10" width="2" height="4"/><rect x="3" y="16" width="2" height="4"/></g></symbol>
@@ -1800,7 +2153,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
         <svg class="hero-pic" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="6" height="1" fill="#07061a"/><rect x="3" y="1" width="1" height="2" fill="#07061a"/><rect x="4" y="1" width="4" height="6" fill="#3ae8ff"/><rect x="8" y="1" width="1" height="2" fill="#07061a"/><rect x="3" y="3" width="1" height="4" fill="#07061a"/><rect x="0" y="3" width="3" height="1" fill="#07061a"/><rect x="0" y="4" width="1" height="2" fill="#07061a"/><rect x="1" y="4" width="4" height="2" fill="#3ae8ff"/><rect x="9" y="3" width="3" height="1" fill="#07061a"/><rect x="7" y="4" width="4" height="2" fill="#3ae8ff"/><rect x="11" y="4" width="1" height="2" fill="#07061a"/><rect x="0" y="6" width="3" height="1" fill="#07061a"/><rect x="9" y="6" width="3" height="1" fill="#07061a"/><rect x="3" y="7" width="1" height="2" fill="#07061a"/><rect x="4" y="7" width="4" height="2" fill="#3ae8ff"/><rect x="8" y="7" width="1" height="2" fill="#07061a"/><rect x="3" y="9" width="6" height="1" fill="#07061a"/></svg>
         <div>
           <h1>김기범의 간호노트 <span class="ver-badge">v1.0.0</span></h1>
-          <p class="hero-sub" id="heroSub">국시 8과목 349문항 · 통합사례 104 · 의학용어 359 · 술기 37 · 약물 190 · NANDA 277 · 임상검사 91 · 암기카드 96 · 약물계산 61 · 단답 121</p>
+          <p class="hero-sub" id="heroSub">국시 8과목 381문항 · 통합사례 113 · 의학용어 364 · 술기 40 · 약물 190 · NANDA 277 · 임상검사 91 · 암기카드 112 · 약물계산 72 · 단답 166</p>
         </div>
       </div>
       <div class="hero-right">
@@ -1817,7 +2170,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
       </div>
       <div class="streak-pill" id="hdrStreak"><span class="flame">🔥</span><b id="hdrStreakN">0</b>일</div>
     </div>
-    <button class="nurse-row" id="nurseRow" type="button" aria-label="도트 간호사 진화 5단계 · 간호사 가챠 열기">
+    <button class="nurse-row" id="nurseRow" type="button" aria-label="도트 간호사 진화 15단계 · 간호사 가챠 열기">
       <div class="hero-nurse-wrap" id="heroNurseWrap"><div class="hero-nurse" id="heroNurse" aria-hidden="true"></div></div>
       <div class="nurse-info">
         <div class="nurse-name" id="nurseName">학생간호사</div>
@@ -1847,6 +2200,11 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
         <div class="hero-stat-val" id="statRate">–</div>
       </div>
     </div>
+    <div class="hero-util-row">
+      <button class="util-btn" id="ddayBtn" type="button">📅 D-day 설정</button>
+      <button class="util-btn" id="searchBtn" type="button">🔍 통합 검색</button>
+      <button class="util-btn" id="settingsBtn" type="button">⚙ 설정</button>
+    </div>
   </section>
 
   <nav class="tabs" id="mainTabs" role="tablist" aria-label="학습 탭">
@@ -1872,6 +2230,10 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
         <button class="pill-btn" id="openToolsBtn" type="button">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg>실습 도구
         </button>
+      </div>
+      <div class="quick-row">
+        <button class="pill-btn" id="mockExamBtn" type="button">📝 국시 모의고사 (50문항 · 60분)</button>
+        <button class="pill-btn" id="statsBtn" type="button">📊 학습 통계</button>
       </div>
       <div class="subj-grid" id="subjGrid"></div>
       <details class="info-box">
@@ -1983,6 +2345,9 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
         <button class="chip active" data-ph-view="card" type="button">비교 카드</button>
         <button class="chip" data-ph-view="table" type="button">표로 보기</button>
       </div>
+      <div class="chips" id="phQuickChips">
+        <button class="chip" id="phAntidoteChip" type="button" aria-pressed="false">💊 해독제 있는 약물만</button>
+      </div>
       <div class="search-wrap">
         <svg class="search-icon glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
         <input class="search-input" id="phSearch" type="search" placeholder="약물·해독제·금기·부작용 검색 (예: 날록손, INR)" autocomplete="off">
@@ -2037,10 +2402,12 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     <div id="gameHome">
       <div class="card-head">
         <div>
-          <h2 class="card-title">오늘의 보스전 &amp; 학습 게임 5종</h2>
-          <p class="card-sub">매일 바뀌는 통합사례 보스전 · 짧은 시간에 콤보·점수로 외우는 레트로 스피드 게임 — 틀리면 자동으로 오답노트(도감)에 쌓인다</p>
+          <h2 class="card-title">오늘의 보스전 &amp; 학습 게임 10종</h2>
+          <p class="card-sub">매일 바뀌는 통합사례 보스전 · 짧은 시간에 콤보·점수로 외우는 레트로 스피드 게임 10종(교수님 피하기·임상검사·NANDA·약물계산·오답 서바이벌 + 심전도 판독·약물 짝 메모리·KTAS 분류·해부학 라벨링·계산 릴레이) — 틀리면 자동으로 오답노트(도감)에 쌓인다</p>
         </div>
       </div>
+      <div class="games-tool-row"><button class="pill-btn bgm-btn off" id="bgmBtn" type="button" aria-pressed="false">🎵 BGM OFF</button><span class="games-tool-note">8비트 BGM 루프 — 게임 탭에서만 재생 · 기본 OFF</span></div>
+      <div id="questPanel"></div>
       <div id="bossPanel"></div>
       <div id="profPanel" class="prof-panel"></div>
       <div class="game-grid" id="gameGrid"></div>
@@ -2078,7 +2445,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="nurseSheetCrumb">
     <div class="sheet-grip"></div>
     <div class="sheet-head">
-      <div class="sheet-crumb" id="nurseSheetCrumb">도트 간호사 · 진화 5단계 &amp; 가챠</div>
+      <div class="sheet-crumb" id="nurseSheetCrumb">도트 간호사 · 진화 15단계 &amp; 가챠 61종</div>
       <button class="icon-btn" id="nurseClose" type="button" aria-label="닫기">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
       </button>
@@ -2087,7 +2454,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
       <div class="ns-hero" id="nurseSheetHero"></div>
       <div id="gachaBox"></div>
       <div class="nurse-tier-list" id="nurseTierList"></div>
-      <p class="nurse-sheet-note">레벨은 누적 EXP 100마다 1씩 오른다. 헤더의 도트 간호사를 탭하면 언제든 이 진화 안내와 간호사 가챠를 다시 볼 수 있다.</p>
+      <p class="nurse-sheet-note">레벨은 누적 EXP 100마다 1씩 오르고 Lv.1~15까지 15단계로 진화한다. 헤더의 도트 간호사를 탭하면 언제든 이 진화 안내와 간호사 가챠(61종 도감)를 다시 볼 수 있다. 🎮</p>
     </div>
   </div>
 </div>
@@ -2106,6 +2473,179 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
       <div class="goal-opts" id="goalOpts"></div>
       <p class="goal-note">오늘 푼 문항 수가 목표에 도달하면 헤더의 목표 게이지가 초록색으로 바뀐다. 목표를 채우면 연속학습이 이어진다.</p>
     </div>
+  </div>
+</div>
+
+<!-- 통합 검색 시트 -->
+<div class="sheet-backdrop hidden" id="searchSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="통합 검색">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <div class="sheet-crumb">통합 검색 — 의학용어 · 약물 · 술기 · NANDA · 임상검사</div>
+      <button class="icon-btn" id="searchClose" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="search-wrap">
+        <svg class="search-icon glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+        <input class="search-input" id="searchInput" type="search" placeholder="한 번에 검색 (예: 칼륨, 날록손, 흡인, 낙상, 산소)" autocomplete="off">
+      </div>
+      <div class="chips" id="searchCatChips" style="margin-top:8px">
+        <button class="chip active" data-sc="all" type="button">전체</button>
+        <button class="chip" data-sc="의학용어" type="button">의학용어</button>
+        <button class="chip" data-sc="약물" type="button">약물</button>
+        <button class="chip" data-sc="핵심 술기" type="button">핵심 술기</button>
+        <button class="chip" data-sc="NANDA" type="button">NANDA</button>
+        <button class="chip" data-sc="임상검사" type="button">임상검사</button>
+      </div>
+      <div class="chips" id="searchRecentChips" style="margin-top:6px"></div>
+      <div class="search-results" id="searchResults"><div class="empty">의학용어 · 약물 · 술기 · NANDA · 임상검사를 한 번에 검색한다.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 설정 시트 -->
+<div class="sheet-backdrop hidden" id="settingsSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="설정">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <div class="sheet-crumb">설정 — 이름 · 국시 D-day · BGM</div>
+      <button class="icon-btn" id="settingsClose" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="setting-block">
+        <label for="nickInput">이름 · 닉네임</label>
+        <div class="setting-row">
+          <input id="nickInput" type="text" maxlength="20" placeholder="이름이나 닉네임" autocomplete="off">
+          <button class="pill-btn" id="nickSaveBtn" type="button">저장</button>
+        </div>
+        <p class="setting-note">앱 안에서 부를 이름을 저장한다.</p>
+      </div>
+      <div class="setting-block">
+        <label for="examDateInput">국시 시험일 (D-day)</label>
+        <div class="setting-row">
+          <input id="examDateInput" type="date">
+          <button class="pill-btn" id="examSaveBtn" type="button">저장</button>
+          <button class="mini-btn" id="examClearBtn" type="button">지우기</button>
+        </div>
+        <p class="setting-note">시험일을 저장하면 헤더에 D-day가 표시되고, 시험까지 D-100 이내가 되면 D-100 응원 가챠 배너가 열린다.</p>
+      </div>
+      <div class="setting-block">
+        <label>글자 크기</label>
+        <div class="chips" id="setFontChips">
+          <button class="chip" data-fs="small" type="button">작게</button>
+          <button class="chip" data-fs="normal" type="button">보통</button>
+          <button class="chip" data-fs="large" type="button">크게</button>
+        </div>
+      </div>
+      <div class="setting-block">
+        <label>화면 모드</label>
+        <div class="chips" id="setThemeChips">
+          <button class="chip" data-theme="dark" type="button">다크 (기본)</button>
+          <button class="chip" data-theme="light" type="button">라이트</button>
+        </div>
+      </div>
+      <div class="setting-block">
+        <label>소리</label>
+        <div class="setting-row">
+          <button class="pill-btn" id="setBgmBtn" type="button">🎵 BGM</button>
+          <button class="pill-btn" id="setSfxBtn" type="button">♪ 효과음</button>
+        </div>
+        <p class="setting-note">BGM은 게임 탭에서만 8비트 루프로 재생되고 다른 탭으로 가면 멈춘다.</p>
+      </div>
+      <div class="setting-block">
+        <label>오늘 목표 문항 수</label>
+        <div class="goal-opts" id="setGoalOpts" style="margin:0"></div>
+      </div>
+      <div class="setting-block">
+        <label>도움말 · 버전 기록</label>
+        <div class="setting-row">
+          <button class="pill-btn" id="helpBtn" type="button">❓ 도움말 · 버전 기록</button>
+        </div>
+      </div>
+      <div class="setting-block">
+        <label>데이터 백업 · 복원</label>
+        <div class="setting-row">
+          <button class="pill-btn" id="exportBtn" type="button">📤 내보내기</button>
+          <button class="pill-btn" id="importBtn" type="button">📥 불러오기</button>
+        </div>
+        <textarea id="backupArea" class="backup-area" rows="3" placeholder="내보내면 여기에 백업 JSON이 표시된다. 붙여넣고 불러오기를 누르면 복원된다."></textarea>
+        <div class="setting-row">
+          <button class="mini-btn danger" id="resetBtn" type="button">⚠ 데이터 초기화</button>
+        </div>
+        <p class="setting-note">내보내기: 학습 기록·가챠·설정을 JSON으로 저장(다운로드 + 아래 칸). 초기화는 두 번 눌러야 실행된다.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 학습 통계 시트 -->
+<div class="sheet-backdrop hidden" id="statsSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="학습 통계">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <div class="sheet-crumb">학습 통계 — 과목별 정답률 · 최근 7일</div>
+      <button class="icon-btn" id="statsClose" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="sheet-body" id="statsBody"></div>
+  </div>
+</div>
+
+<!-- 오늘의 한 문제 시트 -->
+<div class="sheet-backdrop hidden" id="dailyQSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="오늘의 한 문제">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <div class="sheet-crumb">오늘의 한 문제</div>
+      <button class="icon-btn" id="dailyQClose" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="sheet-body" id="dailyQBody"></div>
+  </div>
+</div>
+
+<!-- 도움말 · 버전 기록 시트 -->
+<div class="sheet-backdrop hidden" id="helpSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="도움말 및 버전 기록">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <div class="sheet-crumb">도움말 · 버전 기록</div>
+      <button class="icon-btn" id="helpClose" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="help-block">
+        <h3>📖 사용법 한눈에</h3>
+        <ul>
+          <li><b>과목별 퀴즈</b> — 국시 8과목 381문항. 챕터를 골라 5지선다로 풀면 즉시 채점·해설·오답 기록.</li>
+          <li><b>통합 사례</b> — 긴 임상 사례 28건 · 113문항.</li>
+          <li><b>학습 칸</b> — 의학용어 364 · 핵심 술기 40 · 약물 190(해독제 필터 포함) · NANDA 277 · 임상검사 91.</li>
+          <li><b>게임 10종</b> — 교수님 피하기 · 임상검사 스피드 · NANDA 매칭 · 약물계산 · 오답 서바이벌 · 심전도 응급 판독 · 약물 짝 맞추기 메모리 · 응급실 KTAS 분류 · 해부학 라벨링 · 간호 계산 릴레이. 매일 바뀌는 오늘의 보스전과 일일·주간 퀘스트.</li>
+          <li><b>가챠</b> — 공부 보상 코인으로 61종 도트 아이템 수집(1회/5연차/10연차, 일반·희귀·에픽·전설·신화, 천장 10/30/80, 도감 완성도, 세트 보너스).</li>
+          <li><b>진화</b> — 레벨(Lv.1~15)에 따라 간호사가 15단계로 진화(간호학과 지망생 → 나이팅게일).</li>
+          <li><b>실용 도구</b> — 국시 D-day · 통합 검색 · 오늘의 한 문제 · 모의고사(50문항·60분) · 학습 통계 · 실습 도구(암기카드 112 · 약물계산 72 · 타이머 · 치트시트 · 실습 체크).</li>
+          <li><b>설정</b> — 글자 크기 · 화면 모드 · 소리 · 오늘 목표 · D-day · 이름 · 데이터 백업/복원.</li>
+        </ul>
+      </div>
+      <div class="help-block">
+        <h3>🗂️ 버전 기록</h3>
+        <ul>
+          <li><b>v1.0.0 · 2026-12-28 초대형 확장</b> — 가챠 61종(5등급·천장·도감·세트 보너스), 학습 게임 10종, 진화 15단계, 국시 8과목 381문항·통합사례 113·의학용어 364·술기 40·암기카드 112·약물계산 72·단답 166, 일일·주간 퀘스트, 뱃지 21종, 모의고사·학습 통계·통합 검색·오늘의 한 문제·D-day·설정 확장.</li>
+          <li><b>v1.0.0 · 2026-12-28</b> — 약물 190종 · 의학용어 359 · 핵심 술기 37 · 보스전 · 간호사 가챠 13종 · 실습 도구 · 의학용어/술기/약물 탭 추가.</li>
+          <li><b>v1.0.0 · 2026-12-27</b> — 국시 8과목·통합 사례·NANDA-I 13판 277진단·임상검사 91항목 첫 구축.</li>
+        </ul>
+      </div>
+      <p class="setting-note">학습 기록(EXP·진화·가챠·오답 도감·퀘스트 등)은 이 기기의 브라우저 저장소에 보관된다. 설정의 데이터 백업으로 JSON을 내보낼 수 있다.</p>
+    </div>
+  </div>
+</div>
+
+<!-- 첫 실행 온보딩 -->
+<div class="sheet-backdrop hidden" id="onboardSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="시작 안내">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <div class="sheet-crumb">김기범의 간호노트 시작하기</div>
+      <button class="icon-btn" id="onboardClose" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="sheet-body" id="onboardBody"></div>
   </div>
 </div>
 
@@ -2130,7 +2670,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   <div class="sheet" role="dialog" aria-modal="true" aria-label="실습 도구">
     <div class="sheet-grip"></div>
     <div class="sheet-head">
-      <div class="sheet-crumb">실습 도구 · 핵심술기 20 · 국시 암기카드 96 · 약물계산 61 · 치트시트 · 타이머 · 실습 체크</div>
+      <div class="sheet-crumb">실습 도구 · 핵심술기 20 · 국시 암기카드 112 · 약물계산 72 · 치트시트 · 타이머 · 실습 체크</div>
       <button class="icon-btn" id="toolsClose" type="button" aria-label="닫기">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
       </button>
@@ -2138,8 +2678,8 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
     <div class="tools-body">
       <div class="chips" id="toolTabs">
         <button class="chip active" data-tool="skills" type="button">핵심술기 20</button>
-        <button class="chip" data-tool="flash" type="button">국시 암기카드 96</button>
-        <button class="chip" data-tool="drug" type="button">약물계산 61</button>
+        <button class="chip" data-tool="flash" type="button">국시 암기카드 112</button>
+        <button class="chip" data-tool="drug" type="button">약물계산 72</button>
         <button class="chip" data-tool="cheat" type="button">응급 치트시트</button>
         <button class="chip" data-tool="timer" type="button">집중 타이머</button>
         <button class="chip" data-tool="prac" type="button">실습 체크</button>
@@ -2165,6 +2705,7 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
 <script src="data-skills.js"></script>
 <script src="data-pharm.js"></script>
 <script src="data-hidden.js"></script>
+<script src="data-expand.js"></script>
 <script src="app.js"></script>
 <script id="ext-script">
 /* =====================================================================

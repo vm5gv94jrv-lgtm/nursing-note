@@ -100,9 +100,65 @@
       else if (name === 'badge') { beep(784, 0, 0.07, 'square', 0.05); beep(988, 0.07, 0.07, 'square', 0.05); beep(1319, 0.14, 0.2, 'square', 0.05); }
       else if (name === 'heart') { beep(988, 0, 0.06, 'triangle', 0.05); beep(1319, 0.06, 0.1, 'triangle', 0.05); }
       else if (name === 'timeup') { beep(392, 0, 0.14, 'square', 0.06); beep(294, 0.14, 0.25, 'square', 0.06); }
+      else if (name === 'capsule') { for (var ci = 0; ci < 6; ci++) beep(200 + ci * 30 + Math.random() * 40, ci * 0.09, 0.06, 'square', 0.035); beep(660, 0.7, 0.12, 'square', 0.05); beep(880, 0.82, 0.2, 'square', 0.05); }
+      else if (name === 'j_common') { beep(440, 0, 0.06, 'square', 0.04); }
+      else if (name === 'j_rare') { beep(523, 0, 0.06, 'square', 0.045); beep(784, 0.07, 0.1, 'square', 0.045); }
+      else if (name === 'j_epic') { beep(523, 0, 0.06, 'square', 0.05); beep(659, 0.07, 0.06, 'square', 0.05); beep(784, 0.14, 0.06, 'square', 0.05); beep(1047, 0.21, 0.16, 'square', 0.055); }
+      else if (name === 'j_legend') { [523, 659, 784, 987, 1047, 1319].forEach(function (f, i) { beep(f, i * 0.07, 0.07, 'square', 0.055); }); beep(1568, 0.44, 0.3, 'triangle', 0.06); }
+      else if (name === 'j_mythic') { [523, 659, 784, 1047, 1319, 1568, 2093].forEach(function (f, i) { beep(f, i * 0.06, 0.08, 'square', 0.06); }); beep(1047, 0.48, 0.18, 'square', 0.065); beep(1319, 0.66, 0.18, 'square', 0.065); beep(1568, 0.84, 0.5, 'triangle', 0.07); }
+      else if (name === 'pity') { beep(988, 0, 0.07, 'square', 0.055); beep(1319, 0.08, 0.09, 'square', 0.055); beep(1760, 0.17, 0.22, 'triangle', 0.06); }
+      else if (name === 'harp') { [523, 587, 659, 784, 880, 1047, 1175, 1319].forEach(function (f, i) { beep(f, i * 0.045, 0.12, 'triangle', 0.045); }); }
+      else if (name === 'dance') { [262, 330, 392, 330, 262, 330, 392, 523].forEach(function (f, i) { beep(f, i * 0.1, 0.09, 'square', 0.045); }); }
+      else if (name === 'rainbow') { [523, 659, 784, 1047, 1319, 1047, 784, 659, 523, 659, 784, 1047].forEach(function (f, i) { beep(f, i * 0.07, 0.09, 'triangle', 0.05); }); }
+      else if (name === 'milestone') { beep(660, 0, 0.07, 'square', 0.05); beep(990, 0.07, 0.07, 'square', 0.05); beep(1320, 0.14, 0.14, 'square', 0.055); }
+      else if (name === 'coin') { beep(988, 0, 0.05, 'square', 0.045); beep(1319, 0.05, 0.12, 'square', 0.05); }
+      else if (name === 'sigh') { beep(196, 0, 0.3, 'triangle', 0.05, 120); }
+      else if (name === 'heartBig') { [784, 988, 1175, 1568].forEach(function (f, i) { beep(f, i * 0.07, 0.14, 'triangle', 0.055); }); }
     }
     function toggle() { on = !on; lsSet('np_sfx', on ? 'on' : 'off'); if (on) play('select'); return on; }
     return { play: play, toggle: toggle, isOn: function () { return on; }, supported: function () { return supported; } };
+  })();
+
+  /* ================= 8비트 BGM 루프 (게임 탭 전용 · 기본 OFF) ================= */
+  var BGM = (function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var supported = !!AC;
+    var ctx = null, timer = null, step = 0;
+    var on = lsGet('np_bgm') === 'on';
+    var melody = [523, 0, 659, 784, 659, 0, 587, 523, 440, 0, 523, 659, 587, 0, 440, 392,
+                  523, 0, 659, 784, 880, 784, 659, 523, 587, 523, 440, 392, 440, 0, 523, 0];
+    var bass = [131, 0, 131, 0, 110, 0, 110, 0, 98, 0, 98, 0, 110, 0, 110, 0,
+                131, 0, 131, 0, 110, 0, 110, 0, 98, 0, 98, 0, 110, 0, 110, 0];
+    function ensure() {
+      if (!supported) return null;
+      if (!ctx) { try { ctx = new AC(); } catch (e) { supported = false; return null; } }
+      if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      return ctx;
+    }
+    function tone(c, freq, t, dur, type, vol) {
+      if (!freq) return;
+      try {
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'square';
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      } catch (e) {}
+    }
+    function playStep() {
+      var c = ensure(); if (!c) return;
+      var t = c.currentTime + 0.02;
+      tone(c, melody[step % melody.length], t, 0.19, 'square', 0.022);
+      if (step % 2 === 0) tone(c, bass[Math.floor(step / 2) % bass.length], t, 0.3, 'triangle', 0.035);
+      step++;
+    }
+    function start() { if (!supported || timer) return; ensure(); step = 0; playStep(); timer = setInterval(playStep, 220); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    function toggle() { on = !on; lsSet('np_bgm', on ? 'on' : 'off'); if (on) { if (activeTab === 'games') start(); } else stop(); SFX.play('select'); return on; }
+    function sync(tab) { if (on && tab === 'games') start(); else stop(); }
+    return { toggle: toggle, isOn: function () { return on; }, supported: function () { return supported; }, sync: sync, start: start, stop: stop };
   })();
 
   /* ================= 도트 스프라이트 (SVG 픽셀 그리드) ================= */
@@ -139,6 +195,58 @@
   PIX.boss_r1 = PIX.boss.map(function (r) { return r.replace(/S/g, '1'); });
   PIX.boss_r2 = PIX.boss.map(function (r) { return r.replace(/S/g, '2'); });
   PIX.boss_r3 = PIX.boss.map(function (r) { return r.replace(/S/g, '3'); });
+  /* ===== 확장 스프라이트 (진화 15단계 · 가챠 파츠 · 신규 게임 아이콘) ===== */
+  var PIX_EXT = {
+    nurse_a1: ["....KKKKKKKK....", "...KHHHHHHHHK...", "..KHHHHHHHHHHK..", "..KHHSSSSSSHHK..", "..KHSSSSSSSSHK..", "..KSSKKSSKKSSK..", "..KSSSSSSSSSSK..", "..KSSSSKKSSSSK..", "...KSSSSSSSSK...", "....KKSSSSKK....", "..KNNWWWWWWNNK..", "..KNNWTTWWNNKK..", "..KBNNNNNNNNBK..", "..KBNYYNNNNNBK..", "..KBNNNNNNNNBK..", "...KNNNNNNNNK...", "....KNNNNNNK....", "....KNNKKNNK....", "....KNNK..KNNK..", "....KWWK..KWWK.."],
+    nurse_a2: ["....KKKKKKKK....", "...KUUUUUUUUK...", "..KUUUUUUUUUUK..", "..KUUSSSSSSSUK..", "..KUSKKSSKKSUK..", "..KUSGGSSGGSUK..", "..KUSSSSSSSSUK..", "..KUSSSKKSSSUK..", "...KUSSSSSSUK...", "....KKSSSSKK....", "...KWWWWWWWWK...", "..KWWCWWWWCWWK..", "..KWWWWWWWWWWK..", "..KWWWWCCWWWWK..", "..KWWWWWWWWWWK..", "...KWWWWWWWWK...", "....KWWWWWWK....", "....KNNKKNNK....", "....KNNK..KNNK..", "....KWWK..KWWK.."],
+    nurse_a3: ["....KKKKKKKK....", "...KUUUUUUUUK...", "..KUUUUUUUUUUK..", "..KUUSSSSSSSUK..", "..KUSKKSSKKSUK..", "..KUSSSSSSSSUK..", "..KUSSSSSSSSUK..", "..KUSSSKKSSSUK..", "...KUSSSSSSUK...", "....KKSSSSKK....", "..KMMMMMMMMMMK..", "..KMMMMMMMMMMK..", "..KMMMGGGGMMMMK.", "..KMMMGYYGMMMMK.", "..KMMMGGGGMMMMK.", "...KMMMMMMMMK...", "....KMMMMMMK....", "....KMMKKMMK....", "....KMMK..KMMK..", "...KWWK..KWWK..."],
+    nurse_a4: ["....KKKKKKKK....", "...KUUUUUUUUK...", "..KUUUUUUUUUUK..", "..KUUSSSSSSSUK..", "..KUSSSSSSSSUK..", "..KUSKKSSKKSUK..", "..KUSSSSSSSSUK..", "..KUSSSKKSSSUK..", "...KUSSSSSSUK...", "....KKSSSSKK....", "...KMMMMMMMMK...", "..KMMMMMMMMMMK..", "..KMMCCMMMMMMK..", "..KMMCCMMMCCMK..", "..KMCCMMMMCMMK..", "...KMMMMMMMMK...", "....KMMMMMMK....", "....KMMKKMMK....", "....KMMK..KMMK..", "...KWWK..KWWK..."],
+    nurse_a5: ["....KKKKKKKK....", "...KUUUUUUUUK...", "..KUUUUUUUUUUK..", "..KUUSSSSSSSUK..", "..KUSSSSSSSSUK..", "..KUSKKSSKKSUK..", "..KUSSSSSSSSUK..", "..KUSSSKKSSSUK..", "...KUSSSSSSUK...", "....KKSSSSKK....", "...KQQQQQQQQK...", "..KQQQQQQQQQQK..", "..KBYYBQQQQWWK..", "..KBYYBQQQQWBK..", "..KBBBBQQQQWWK..", "...KQQQQQQQQK...", "....KQQQQQQK....", "....KNNKKNNK....", "....KNNK..KNNK..", "....KWWK..KWWK.."],
+    nurse6: ["....KKKKKKKK....", "...KUUUUUUUUK...", "..KUUUUUUUUUUK..", "..KUUSSSSSSSUK..", "..KUSKKSSKKSUK..", "..KUSSSSSSSSUK..", "..KUSSSSSSSSUK..", "..KUSSSKKSSSUK..", "...KUSSSSSSUK...", "....KKSSSSKK....", "...KVVVVVVVVK...", "..KVVVVVVVVVVK..", "..KYYVVVVVVWWK..", "..KYYVVVVVVWWK..", "..KYYVVVVVVWWK..", "...KVVVVVVVVK...", "....KVVVVVVK....", "....KVVKKVVK....", "....KVVK..KVVK..", "...KGGK..KGGK..."],
+    nurse7: ["....KKKKKKKK....", "...KUUUUUUUUK...", "..KUUUUUUUUUUK..", "..KUUSSSSSSSUK..", "..KUSKKSSKKSUK..", "..KUSSSSSSSSUK..", "..KUSSSSSSSSUK..", "..KUSSSKKSSSUK..", "...KUSSSSSSUK...", "....KKSSSSKK....", "...KDDWWWWDDK...", "..KDDDWTWWDDDK..", "..KDDDWTWWDDCK..", "..KDDDWTWWDCCK..", "..KDDDWTWDDDDK..", "...KDDDDDDDDK...", "....KDDDDDDK....", "....KDDKKDDK....", "....KDDK..KDDK..", "....KGGK..KGGK.."],
+    nurse8: ["....KKKKKKKK....", "...KHHHHHHHHK...", "..KHHHHHHHHHHK..", "..KHHSSSSSSHHK..", "..KHSSSSSSSSHK..", "..KSSKKSSKKSSK..", "..KSSSSSSSSSSK..", "..KSSSSKKSSSSK..", "...KSSSSSSSSK...", "....KKSSSSKK....", "...KWWWWWWWWK...", "..KWWWWWWWWWWK..", "..KWWWYYWWWWWK..", "..KWWWYYWWWWWK..", "..KWWWWWWWWWWK..", "...KWWWWWWWWK...", "....KWWWWWWK....", "....KNNKKNNK....", "....KNNK..KNNK..", "....KGGK..KGGK.."],
+    nurse9: ["...KKKKKKKKKK...", "..KNNNNNNNNNNK..", "...KKNNNNNNKK...", "..KHHSSSSSSHHK..", "..KHSSSSSSSSHK..", "..KSSGGSSGGSSK..", "..KSSSSSSSSSSK..", "..KSSSSKKSSSSK..", "...KSSSSSSSSK...", "....KKSSSSKK....", "...KWWWWWWWWK...", "..KWWWWWWWWWWK..", "..KWWBYYBWWWWK..", "..KWWBBBBWWWWK..", "..KWWBYYBWWWWK..", "...KWWWWWWWWK...", "....KWWWWWWK....", "....KNNKKNNK....", "....KNNK..KNNK..", "....KGGK..KGGK.."],
+    nurse10: ["...KKKKKKKKKK...", "..KDDDDDDDDDDK..", "...KKDDDDDDKK...", "..KHHSSSSSSHHK..", "..KHSSSSSSSSHK..", "..KSSKKSSKKSSK..", "..KSSSSSSSSSSK..", "..KSSSSKKSSSSK..", "...KSSSSSSSSK...", "....KKSSSSKK....", "...KDDDDDDDDK...", "..KDDDDDDDDDDK..", "..KDDYYDDDDWWK..", "..KDDYYDDDDWWK..", "..KDDDDDDDDDDK..", "...KDDDDDDDDK...", "....KDDDDDDK....", "....KDDKKDDK....", "....KDDK..KDDK..", "....KGGK..KGGK.."],
+    nurse11: ["....KKKKKKKK....", "...KWWWWWWWWK...", "..KWWWWWWWWWWK..", "..KWWSSSSSSWWK..", "..KUUUSSSSUUUK..", "..KUSKKSSKKSUK..", "..KUSSSSSSSSUK..", "..KUSSSKKSSSUK..", "...KUSSSSSSUK...", "....KKSSSSKK....", "...KDDDDDDDDK...", "..KDDWWWWWWDDK..", "..KDWWWWWWWWCK..", "..KDWWWWWWWWYK..", "..KDWWWWWWWWLK..", "..KDDWWWWWWDDK..", "..KDDDDDDDDDDK..", "..KDDDDDDDDDDK..", ".KDDDDDDDDDDDDK.", "..KKKKKKKKKKKK.."],
+    cap_santa: [".....KKKKKKK....", "...KKRRRRRRRKK..", "..KRRRRRRRRRRK..", ".KRRRRRRRRRRRRK.", ".KKKKKKKKKKKKKK.", ".KWWWWWWWWWWWWK."],
+    cap_jokduri: ["....KKKKKKKK....", "...KYYKKKKYYK...", "..KYYYYYYYYYYK..", "..KKKKKKKKKKKK..", "...KYYKKKKYYK...", "....KKKKKKKK...."],
+    cap_space: ["....KKKKKKKK....", "...KWWWWWWWWK...", "..KWWCCCCCCWWK..", "..KWCCWWWWCCWK..", "..KWWCCCCCCWWK..", "...KWWWWWWWWK...", "....KKKKKKKK...."],
+    cap_chef: ["....KKKKKKKK....", "..KKWWWWWWWWKK..", ".KWWWWWWWWWWWWK.", ".KWWWWWWWWWWWWK.", "..KKKKKKKKKKKK..", "...KWWWWWWWWK..."],
+    cap_pirate: ["....KKKKKKKK....", "..KKKKKKKKKKKK..", ".KKWWKKKKKKWWKK.", ".KKKWKKWWKKWKKK.", "..KKKKKKKKKKKK.."],
+    cap_halo: ["...KKKKKKKKKK...", "..KYYLLLLLLYYK..", "...KKKKKKKKKK..."],
+    gown_white: ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "...KWWWWWWWWK...", "..KWWKWWWWKWWK..", "..KWWWWKKWWWWK..", "..KWWWWWWWWWWK..", "..KWWWWYYWWWWK..", "..KWWWWWWWWWWK..", "...KWWWWWWWWK...", "....KWWWWWWK....", "................", "................"],
+    gown_mint: ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "...KMMMMMMMMK...", "..KMMKMMMMKMMK..", "..KMMMMKKMMMMK..", "..KMMMMMMMMMMK..", "..KMMMMYYMMMMK..", "..KMMMMMMMMMMK..", "...KMMMMMMMMK...", "....KMMMMMMK....", "................", "................"],
+    gown_pink: ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "...KPPPPPPPPK...", "..KPPKPPPPKPPK..", "..KPPPPKKPPPPK..", "..KPPPPPPPPPPK..", "..KPPPPYYPPPPK..", "..KPPPPPPPPPPK..", "...KPPPPPPPPK...", "....KPPPPPPK....", "................", "................"],
+    gown_navy: ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "...KNNNNNNNNK...", "..KNNKNNNNKNNK..", "..KNNNNKKNNNNK..", "..KNNNNNNNNNNK..", "..KNNNNYYNNNNK..", "..KNNNNNNNNNNK..", "...KNNNNNNNNK...", "....KNNNNNNK....", "................", "................"],
+    gown_hanbok: ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "...KPPPPPPPPK...", "..KPPKPPPPKPPK..", "..KPPPPKKPPPPK..", "..KPPPYYYYPPPK..", "..KPPPPPPPPPPK..", "..KPPPPPPPPPPK..", ".KPPPPPPPPPPPPK.", ".KPPPPPPPPPPPPK.", ".KPPPPPPYYYYPPK.", "..KKKKKKKKKKKK.."],
+    gown_astro: ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "...KCCCCCCCCK...", "..KCWWWWWWWWCK..", "..KCWWKKKKWWCK..", "..KCWWWCCWWWCK..", "..KCWWCCCCWWCK..", "...KCWWWWWWCK...", "....KCCCCCCK....", "....KCCKKCCK....", "....KCCK..KCCK..", "....KGGK..KGGK.."],
+    gown_detective: ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "...KBBBBBBBBK...", "..KBBKBBBBKBBK..", "..KBBBBKKBBBBK..", "..KBBBYYYYBBBK..", "..KBBBBBBBBBBK..", "..KBBBBBBBBBBK..", "...KBBBBBBBBK...", "...KBBBBBBBBK...", "....KBBKKBBK....", "....KGGK.KGGK..."],
+    gown_idol: ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "...KQQYYYYQQK...", "..KQQPPQQPPQQK..", "..KQQPPQQPPQQK..", "..KQQQYYYYQQQK..", "..KQQPPYYPPQQK..", "..KQQPPPPPPQQK..", "...KQQPPPPQQK...", "...KQQPPPPQQK...", "..KQQPPYYPPQQK..", "..KKKKKKKKKKKK.."],
+    pet_chick: ["...KKKK...", "..KYYYYK..", ".KYYYKYYK.", ".KYKYYKYK.", "KYYYOOYYYK", "KYYYOOYYYK", ".KYYYYYYK.", "..KYYYYK..", "...KOOK...", "..KO..OK.."],
+    pet_hamster: [".KK....KK.", "KBBK..KBBK", "KBBBBBBBBK", "KBKBBBBKBK", "KBBBBBBBBK", "KBBPKKBBBK", ".KBBWWBBK.", "..KBBBBK..", "..KBKKBK..", "..KK..KK.."],
+    pet_penguin: ["...KKKK...", "..KNNNNK..", ".KNWWWWNK.", ".KNWKWKWNK", ".KNWWWWWNK", ".KNWWWWWNK", ".KNNNWWNNK", "..KNNNNK..", "..KYYYYK..", "..KK..KK.."],
+    pet_axolotl: ["K.K....K.K", "KPPK..KPPK", ".KPPPPPPK.", "KPKPPPPKPK", "KPPPPPPPPK", "KPPKKKKPPK", ".KPPPPPPK.", "..KPPPPK..", "..KPKKPK..", "..KK..KK.."],
+    pet_dragon: ["K........K", "KK.K..K.KK", "KMMKKKKMMK", "KMMYMMYMMK", "KMMMMMMMMK", "KMMMKKMMMK", ".KMMMMMMK.", "..KMMMMK..", "..KYKKYK..", "..KK..KK.."],
+    pet_phoenix: ["....KK....", "..KKOOKK..", ".KOYOOYOK.", "KOYOOOOYOK", "KOOYKKYOOK", ".KOOOOOOK.", "..KOYYOK..", "...KOOK...", "..KR..RK..", ".KR....RK."],
+    tool_syringe: [".....CC...", "....CC....", "...CC.....", "..CC......", ".CC.......", "KKKK......", "KWWK......", "KWWK......", "KWWK......", "KPPK......", "KPPK......", "KKKK......"],
+    tool_hammer: [".KKKKK....", "KRRRRRK...", "KRRRRRK...", ".KKKKK....", "...KK.....", "...BB.....", "...BB.....", "...BB.....", "...BB.....", "...BB.....", "...BB.....", "...KK....."],
+    tool_ivpole: ["....KK....", "...KWWK...", "..KCCCCK..", "...KKKK...", "....KK....", "....YY....", "....YY....", "....YY....", "....YY....", "....YY....", "....YY....", "...KKKK..."],
+    tool_chart: ["KKKKKKKKKK", "KYYYYYYYYK", ".KYYYYYYK.", ".KYYKKYYK.", ".KYYKKYYK.", ".KYYYYYYK.", "..KYYYYK..", "..KYYYYK..", "...KYYK...", "...KYYK...", "....KK....", ".........."],
+    eff_iv: ["..KKKK..", ".KWWCCK.", ".KWWCCK.", "..KCCK..", "...KK...", "...YY...", "...YY...", "...YY...", "...YY...", "...YY...", "..KKKK.."],
+    eff_mug: ["..KKKK..", ".KBBBBK.", ".KWWWWK.", "..KWWK..", "..KWWK..", ".KWWWWKK", ".KWWWWK.", "..KKKK.."],
+    eff_chart: ["KKKKKKKK", "KYYYYYYK", "KYKKKKYK", "KYYKKYYK", "KYYYYYYK", "KYKKKKYK", "KYYYYYYK", ".KKKKKK.", "..KYYK..", "..KYYK.."],
+    eff_bolt: ["...KK...", "..KYYK..", "..KYK...", ".KYYYK..", ".KYYK...", "KYYYYKK.", "..KYYK..", "..KYK...", ".KYK....", ".KK....."],
+    steth_rainbow: ["...KKK....KKK...", "....KRRK.KYYK...", ".....KRRKYYK....", "......KGGK......", ".......KK.......", ".......KK.......", "......KWWK......", "......KWCK......"],
+    steth_galaxy: ["...KKK....KKK...", "....KQQK.KQQK...", ".....KQQKQQK....", "......KWWK......", ".......KK.......", ".......KK.......", "......KQQK......", "......KQCK......"],
+    steth_dragon: ["...KKK....KKK...", "....KYYK.KYYK...", ".....KYYKYYK....", "......KGGK......", ".......KK.......", ".......KK.......", "......KYYK......", "......KYCK......"],
+    icon_ecg: ["KKKKKKKKKK", "KGGGGGGGGK", "KGGGCCGGGK", "KGGCCCCGGK", "KGGCGGCGGK", "KGGGCCGGGK", "KGGGGGGGGK", "KGGGGGGGGK", "KKKKKKKKKK", ".........."],
+    icon_memory: ["KKKK.KKKK.", "KPPK.KCCK.", "KPPK.KCCK.", "KKKK.KKKK.", "..........", "KKKK.KKKK.", "KYYK.KMMK.", "KYYK.KMMK.", "KKKK.KKKK.", ".........."],
+    icon_triage: ["KKKKKKKKKK", "KWWWWWWWWK", "KWRRRWWWWK", "KWRRRWWWWK", "KWWWWWWWWK", "KWWWWWWWWK", "KWWWWWWWWK", "KWWWWWWWWK", "KKKKKKKKKK", ".........."],
+    icon_anatomy: ["...KKKK...", "..KSSSSK..", "...KKKK...", "..KCCCCK..", ".KCCCCCCK.", "..KCCCCK..", "..KCCCCK..", "..KCCCCK..", "..KC..CK..", "..KK..KK.."],
+    icon_relay: ["KKKKKKKKKK", "KGGGGGGGGK", "KGKKKKKKGK", "KGGGGGGGGK", "KGKKGKKGKK", "KGKKGKKGKK", "KGKKGKKGKK", "KGKKGKKGKK", "KKKKKKKKKK", ".........."],
+  };
+  for (var _pk in PIX_EXT) if (Object.prototype.hasOwnProperty.call(PIX_EXT, _pk)) PIX[_pk] = PIX_EXT[_pk];
+
   var PIX_CACHE = {};
   function pixSvg(name, recolor) {
     var key = name + '|' + (recolor || '');
@@ -245,11 +353,21 @@
 
   /* ================= 뱃지 · 간호사 진화 · 교수님 호감도 ================= */
   var NURSE_TIERS = [
-    { idx: 1, min: 1, spr: 'nurse1', name: '학생간호사', title: '실습 첫날', quote: '첫 실습이야냥, 잘 부탁한다냥!', desc: '민트 스크럽과 실습 가방을 챙긴 예비 간호사' },
-    { idx: 2, min: 3, spr: 'nurse2', name: '신규간호사', title: '프리셉티 졸업', quote: '프리셉티 졸업했다냥! 이제 진짜 간호사다냥', desc: '흰 유니폼과 적십자 캡, 주사기를 든 첫 간호사' },
-    { idx: 3, min: 5, spr: 'nurse3', name: '올드간호사', title: '병동 해결사', quote: '이 병동 문제는 내가 안다냥', desc: '청록 유니폼에 손전등과 메모지를 든 베테랑' },
-    { idx: 4, min: 8, spr: 'nurse4', name: '수간호사', title: '병동의 지배자', quote: '병동은 내가 지배한다냥', desc: '남색 스트라이프 캡과 청진기, 차트를 든 병동 리더' },
-    { idx: 5, min: 11, spr: 'nurse5', name: '간호의 신', title: '나이팅게일의 후예', quote: '환자가 먼저다냥', desc: '흰 가운과 후광, 날개를 펼친 최종 진화' }
+    { idx: 1, min: 1, spr: 'nurse_a1', name: '간호학과 지망생', title: '꿈나무', quote: '간호사가 될 거다냥!', desc: '교복과 책가방을 멘 꿈나무' },
+    { idx: 2, min: 2, spr: 'nurse_a2', name: '간호학생 1학년', title: '해부학 입문', quote: '뼈 이름은 다 외웠다냥!', desc: '실험복을 입은 해부학 입문자' },
+    { idx: 3, min: 3, spr: 'nurse_a3', name: '간호학생 2학년', title: '기본간호 실습생', quote: '혈압계는 내 친구다냥', desc: '실습복과 혈압계를 든 기본간호 실습생' },
+    { idx: 4, min: 4, spr: 'nurse_a4', name: '간호학생 3학년', title: '병동 실습생', quote: '병동 실습 나갔다냥!', desc: '실습복에 청진기를 멘 병동 실습생' },
+    { idx: 5, min: 5, spr: 'nurse_a5', name: '간호학생 4학년', title: '국시 준비생', quote: '문제집과 커피가 내 무기다냥', desc: '문제집과 커피를 든 국시 준비생' },
+    { idx: 6, min: 6, spr: 'nurse2', name: '신규간호사', title: '프리셉티 졸업', quote: '프리셉티 졸업했다냥! 이제 진짜 간호사다냥', desc: '흰 유니폼과 적십자 캡, 주사기를 든 첫 간호사' },
+    { idx: 7, min: 7, spr: 'nurse3', name: '주임간호사', title: '병동 해결사', quote: '이 병동 문제는 내가 안다냥', desc: '청록 유니폼에 손전등과 메모지를 든 베테랑' },
+    { idx: 8, min: 8, spr: 'nurse6', name: '책임간호사', title: '야간 근무 마스터', quote: '야간 당직은 내가 지킨다냥', desc: '손전등과 차트를 든 야간 근무 마스터' },
+    { idx: 9, min: 9, spr: 'nurse4', name: '수간호사', title: '병동의 지배자', quote: '병동은 내가 지배한다냥', desc: '남색 스트라이프 캡과 청진기, 차트를 든 병동 리더' },
+    { idx: 10, min: 10, spr: 'nurse7', name: '간호과장', title: '운영의 달인', quote: '병동 운영은 계획대로다냥', desc: '정장과 태블릿을 든 운영의 달인' },
+    { idx: 11, min: 11, spr: 'nurse8', name: '간호부장', title: '병원 수호자', quote: '병원의 기준은 내가 세운다냥', desc: '흰 가운과 금빛 명패를 단 병원 수호자' },
+    { idx: 12, min: 12, spr: 'nurse9', name: '간호학 교수', title: '지식 전파자', quote: '오늘도 한 문제 풀어라냥', desc: '학사모와 책을 든 지식 전파자' },
+    { idx: 13, min: 13, spr: 'nurse10', name: '석학', title: '논문 마스터', quote: '근거중심간호가 답이다냥', desc: '졸업모자와 논문을 든 석학' },
+    { idx: 14, min: 14, spr: 'nurse5', name: '간호의 신', title: '나이팅게일의 후예', quote: '환자가 먼저다냥', desc: '흰 가운과 후광, 날개를 펼친 간호의 신' },
+    { idx: 15, min: 15, spr: 'nurse11', name: '나이팅게일', title: '등불을 든 여인', quote: '등불을 들고 모두의 곁으로 간다냥', desc: '등불과 빅토리아 드레스를 갖춘 최종 진화' }
   ];
   function nurseTierFor(level) {
     var t = NURSE_TIERS[0];
@@ -269,7 +387,7 @@
   }
   function showEvoToast(t) {
     var el = document.createElement('div');
-    el.className = 'evo-toast' + (t.idx === 5 ? ' divine' : '');
+    el.className = 'evo-toast' + (t.idx >= 14 ? ' divine' : '');
     el.innerHTML =
       '<span class="evo-spr">' + pixSvg(t.spr) + '</span>' +
       '<span class="evo-text"><b>간호사 진화! ' + esc(t.name) + '</b><small>칭호 · ' + esc(t.title) + ' · ' + nurseTierRange(t) + '</small><em>“' + esc(t.quote) + '”</em></span>';
@@ -295,44 +413,166 @@
     if (t.idx > last) {
       lsSet('np_nurse_tier', String(t.idx));
       if (last > 0) {
-        setTimeout(function () { showEvoToast(t); centerConfetti(60); SFX.play('level'); }, 350);
+        setTimeout(function () {
+          showEvoToast(t); centerConfetti(60);
+          if (t.idx >= 15) { SFX.play('harp'); if (typeof fireworksShow === 'function') fireworksShow(6); }
+          else SFX.play('level');
+        }, 350);
       }
     }
   }
-  /* ================= 간호사 도트 가챠 · 도트 장착 ================= */
+  /* ================= 간호사 도트 가챠 · 5등급 대확장 · 도감(61종) ================= */
+  var GACHA_TIERS = {
+    1: { key: 'common', label: '일반', col: '#c3bdf3', rate: 60, refund: 1, cls: 't1' },
+    2: { key: 'rare', label: '희귀', col: '#3ae8ff', rate: 25, refund: 2, cls: 't2' },
+    3: { key: 'epic', label: '에픽', col: '#b191ff', rate: 11, refund: 5, cls: 't3' },
+    4: { key: 'legendary', label: '전설', col: '#ffd93d', rate: 3.5, refund: 15, cls: 't4' },
+    5: { key: 'mythic', label: '신화', col: '#ff5fa2', rate: 0.5, refund: 40, cls: 't5' }
+  };
   var GACHA_ITEMS = [
-    { id: 'steth_red', cat: 'steth', catName: '청진기', name: '빨강 청진기', col: '#ff6272', rarity: '일반', desc: '심장 소리를 듣는 빨간 청진기' },
-    { id: 'steth_mint', cat: 'steth', catName: '청진기', name: '민트 청진기', col: '#5cf28f', rarity: '일반', desc: '민트빛 청진기' },
-    { id: 'steth_gold', cat: 'steth', catName: '청진기', name: '금색 청진기', col: '#ffd93d', rarity: '일반', desc: '반짝이는 금색 청진기' },
-    { id: 'cap_ribbon', cat: 'cap', catName: '캡', name: '리본 캡', spr: 'cap_ribbon', rarity: '일반', desc: '분홍 리본이 달린 흰 캡' },
-    { id: 'cap_star', cat: 'cap', catName: '캡', name: '별 캡', spr: 'cap_star', rarity: '일반', desc: '금별이 박힌 남색 캡' },
-    { id: 'cap_crown', cat: 'cap', catName: '캡', name: '왕관 캡', spr: 'cap_crown', rarity: '일반', desc: '왕관 모양 캡' },
-    { id: 'pet_cat', cat: 'pet', catName: '펫', name: '고양이 펫', spr: 'pet_cat', rarity: '일반', desc: '병동을 순찰하는 고양이' },
-    { id: 'pet_dog', cat: 'pet', catName: '펫', name: '강아지 펫', spr: 'pet_dog', rarity: '일반', desc: '충직한 강아지 펫' },
-    { id: 'pet_owl', cat: 'pet', catName: '펫', name: '부엉이 펫', spr: 'pet_owl', rarity: '일반', desc: '밤샘 공부를 지켜보는 부엉이' },
-    { id: 'bg_ward', cat: 'bg', catName: '배경', name: '병동 배경', spr: 'bg-ward', rarity: '일반', desc: '민트빛 병동 배경' },
-    { id: 'bg_er', cat: 'bg', catName: '배경', name: '응급실 배경', spr: 'bg-er', rarity: '일반', desc: '붉은 응급실 배경' },
-    { id: 'bg_library', cat: 'bg', catName: '배경', name: '도서관 배경', spr: 'bg-library', rarity: '일반', desc: '책이 꽂힌 도서관 배경' },
-    { id: 'rare_lantern', cat: 'lamp', catName: '희귀', name: '나이팅게일 등불', spr: 'lamp', rarity: '희귀 3%', rare: true, desc: '나이팅게일의 등불 — 확률 3%' }
+    /* --- 청진기 9 (기존 3 + 신규 6) --- */
+    { id: 'steth_red', cat: 'steth', name: '빨강 청진기', col: '#ff6272', tier: 1, desc: '심장 소리를 듣는 빨간 청진기' },
+    { id: 'steth_mint', cat: 'steth', name: '민트 청진기', col: '#5cf28f', tier: 1, desc: '민트빛 청진기' },
+    { id: 'steth_gold', cat: 'steth', name: '금색 청진기', col: '#ffd93d', tier: 1, desc: '반짝이는 금색 청진기' },
+    { id: 'steth_blue', cat: 'steth', name: '하늘 청진기', col: '#3ae8ff', tier: 1, desc: '하늘빛 청진기' },
+    { id: 'steth_pink', cat: 'steth', name: '핑크 청진기', col: '#ff5fa2', tier: 1, desc: '핑크빛 청진기' },
+    { id: 'steth_violet', cat: 'steth', name: '보라 청진기', col: '#b191ff', tier: 2, desc: '희귀 보라 청진기' },
+    { id: 'steth_rainbow', cat: 'steth', name: '무지개 청진기', spr: 'steth_rainbow', tier: 3, desc: '에픽 무지개 청진기' },
+    { id: 'steth_galaxy', cat: 'steth', name: '은하 청진기', spr: 'steth_galaxy', tier: 4, desc: '전설 — 별가루가 흐르는 은하 청진기', flavor: '심장 소리가 우주 같다냥' },
+    { id: 'steth_dragon', cat: 'steth', name: '황금 드래곤 청진기', spr: 'steth_dragon', tier: 5, desc: '신화 — 황금빛 용의 기운이 깃든 청진기' },
+    /* --- 캡·모자 10 (기존 3 + 신규 7) --- */
+    { id: 'cap_ribbon', cat: 'cap', name: '리본 캡', spr: 'cap_ribbon', tier: 1, desc: '분홍 리본이 달린 흰 캡' },
+    { id: 'cap_star', cat: 'cap', name: '별 캡', spr: 'cap_star', tier: 1, desc: '금별이 박힌 남색 캡' },
+    { id: 'cap_crown', cat: 'cap', name: '왕관 캡', spr: 'cap_crown', tier: 2, desc: '왕관 모양 캡' },
+    { id: 'cap_grad', cat: 'cap', name: '학사모', spr: 'grad_cap', tier: 2, desc: '졸업의 학사모' },
+    { id: 'cap_santa', cat: 'cap', name: '산타 모자', spr: 'cap_santa', tier: 2, desc: '겨울 한정 산타 모자' },
+    { id: 'cap_chef', cat: 'cap', name: '요리사 모자', spr: 'cap_chef', tier: 2, desc: '폭신한 요리사 모자' },
+    { id: 'cap_jokduri', cat: 'cap', name: '한복 족두리', spr: 'cap_jokduri', tier: 3, desc: '에픽 — 금빛 족두리' },
+    { id: 'cap_space', cat: 'cap', name: '우주 헬멧', spr: 'cap_space', tier: 3, desc: '에픽 — 반짝이는 우주 헬멧' },
+    { id: 'cap_pirate', cat: 'cap', name: '해적 모자', spr: 'cap_pirate', tier: 3, desc: '에픽 — 해골 문양 해적 두건' },
+    { id: 'cap_halo', cat: 'cap', name: '천사 후광모', spr: 'cap_halo', tier: 4, desc: '전설 — 머리 위에 뜬 황금 후광' },
+    /* --- 가운·유니폼 8 (신규) --- */
+    { id: 'gown_white', cat: 'gown', name: '흰 가운', spr: 'gown_white', tier: 1, desc: '단정한 흰 가운' },
+    { id: 'gown_mint', cat: 'gown', name: '민트 스크럽', spr: 'gown_mint', tier: 1, desc: '병동 기본 민트 스크럽' },
+    { id: 'gown_pink', cat: 'gown', name: '핑크 스크럽', spr: 'gown_pink', tier: 1, desc: '소아병동 인기 핑크 스크럽' },
+    { id: 'gown_navy', cat: 'gown', name: '네이비 간호복', spr: 'gown_navy', tier: 2, desc: '희귀 네이비 간호복' },
+    { id: 'gown_hanbok', cat: 'gown', name: '한복 간호사', spr: 'gown_hanbok', tier: 3, desc: '에픽 — 새해 한복 간호사', flavor: '명절에도 병동을 지킨다냥' },
+    { id: 'gown_astro', cat: 'gown', name: '우주복', spr: 'gown_astro', tier: 3, desc: '에픽 — 우주 정거장용 우주복' },
+    { id: 'gown_detective', cat: 'gown', name: '탐정 코트', spr: 'gown_detective', tier: 3, desc: '에픽 — 사건을 해결하는 탐정 코트' },
+    { id: 'gown_idol', cat: 'gown', name: '아이돌 무대 의상', spr: 'gown_idol', tier: 4, desc: '전설 — 무대 위에서 반짝이는 의상' },
+    /* --- 도트 펫 9 (기존 3 + 신규 6) --- */
+    { id: 'pet_cat', cat: 'pet', name: '고양이 펫', spr: 'pet_cat', tier: 1, desc: '병동을 순찰하는 고양이' },
+    { id: 'pet_dog', cat: 'pet', name: '강아지 펫', spr: 'pet_dog', tier: 1, desc: '충직한 강아지 펫' },
+    { id: 'pet_owl', cat: 'pet', name: '부엉이 펫', spr: 'pet_owl', tier: 1, desc: '밤샘 공부를 지켜보는 부엉이' },
+    { id: 'pet_chick', cat: 'pet', name: '병아리 펫', spr: 'pet_chick', tier: 1, desc: '삐약삐약 병아리' },
+    { id: 'pet_hamster', cat: 'pet', name: '햄스터 펫', spr: 'pet_hamster', tier: 2, desc: '볼주머니 가득 햄스터' },
+    { id: 'pet_penguin', cat: 'pet', name: '펭귄 펫', spr: 'pet_penguin', tier: 2, desc: '뒤뚱뒤뚱 펭귄' },
+    { id: 'pet_axolotl', cat: 'pet', name: '아홀로틀 펫', spr: 'pet_axolotl', tier: 3, desc: '에픽 — 아가미가 귀여운 아홀로틀' },
+    { id: 'pet_dragon', cat: 'pet', name: '아기 드래곤', spr: 'pet_dragon', tier: 4, desc: '전설 — 병동을 지키는 아기 드래곤', flavor: '뿅망치를 무서워한다냥' },
+    { id: 'pet_phoenix', cat: 'pet', name: '불사조', spr: 'pet_phoenix', tier: 5, desc: '신화 — 불꽃에서 다시 태어난 불사조', flavor: '시험 전날 밤에만 운다냥' },
+    /* --- 배경 10 (기존 3 + 신규 7) --- */
+    { id: 'bg_ward', cat: 'bg', name: '병동 배경', spr: 'bg-ward', tier: 1, desc: '민트빛 병동 배경' },
+    { id: 'bg_er', cat: 'bg', name: '응급실 배경', spr: 'bg-er', tier: 1, desc: '붉은 응급실 배경' },
+    { id: 'bg_library', cat: 'bg', name: '도서관 배경', spr: 'bg-library', tier: 1, desc: '책이 꽂힌 도서관 배경' },
+    { id: 'bg_or', cat: 'bg', name: '수술실 배경', spr: 'bg-or', tier: 2, desc: '수술등이 켜진 수술실' },
+    { id: 'bg_icu', cat: 'bg', name: '중환자실 배경', spr: 'bg-icu', tier: 2, desc: '모니터가 반짝이는 중환자실' },
+    { id: 'bg_night', cat: 'bg', name: '야간병동 배경', spr: 'bg-night', tier: 2, desc: '별이 보이는 야간병동' },
+    { id: 'bg_lab', cat: 'bg', name: '연구실 배경', spr: 'bg-lab', tier: 3, desc: '에픽 — 현미경과 논문이 쌓인 고요한 연구실' },
+    { id: 'bg_cherry', cat: 'bg', name: '벚꽃 캠퍼스 배경', spr: 'bg-cherry', tier: 3, desc: '에픽 — 벚꽃이 흩날리는 캠퍼스' },
+    { id: 'bg_beach', cat: 'bg', name: '해변 진료소 배경', spr: 'bg-beach', tier: 3, desc: '에픽 — 바다가 보이는 진료소' },
+    { id: 'bg_space', cat: 'bg', name: '우주 정거장 배경', spr: 'bg-space', tier: 4, desc: '전설 — 은하가 펼쳐진 우주 정거장', flavor: '무중력에서도 활력징후는 잰다냥' },
+    /* --- 이펙트 10 (신규) --- */
+    { id: 'eff_sparkle', cat: 'effect', name: '반짝임 트레일', fx: 'sparkle', tier: 2, desc: '희귀 — 반짝이는 별가루가 따라온다' },
+    { id: 'eff_hearts', cat: 'effect', name: '하트 버블', fx: 'hearts', tier: 2, desc: '희귀 — 하트가 피어오른다' },
+    { id: 'eff_iv', cat: 'effect', name: '수액 스탠드', fx: 'iv', spr: 'eff_iv', tier: 2, desc: '희귀 — 옆에 세워진 수액 스탠드' },
+    { id: 'eff_mug', cat: 'effect', name: '커피 머그', fx: 'mug', spr: 'eff_mug', tier: 1, desc: '따뜻한 커피 머그' },
+    { id: 'eff_bolt', cat: 'effect', name: '번개 오라', fx: 'bolt', spr: 'eff_bolt', tier: 3, desc: '에픽 — 번쩍이는 번개 오라' },
+    { id: 'eff_sakura', cat: 'effect', name: '벚꽃잎', fx: 'sakura', tier: 3, desc: '에픽 — 흩날리는 벚꽃잎' },
+    { id: 'eff_halo', cat: 'effect', name: '후광', fx: 'halo', tier: 3, desc: '에픽 — 머리 뒤에 빛나는 후광' },
+    { id: 'eff_halo_gold', cat: 'effect', name: '황금 후광 업그레이드', fx: 'halo_gold', tier: 4, desc: '전설 — 황금빛 광선이 뻗치는 후광' },
+    { id: 'eff_chart', cat: 'effect', name: '황금 차트', fx: 'chart', spr: 'eff_chart', tier: 4, desc: '전설 — 반짝이는 황금 차트' },
+    { id: 'eff_rainbow', cat: 'effect', name: '무지개 오라', fx: 'rainbow', tier: 5, desc: '신화 — 일곱 빛깔 무지개 오라' },
+    /* --- 무기·도구 4 (신규) --- */
+    { id: 'tool_chart', cat: 'tool', name: '차트 방패', spr: 'tool_chart', tier: 2, desc: '희귀 — 단단한 차트 방패' },
+    { id: 'tool_hammer', cat: 'tool', name: '리플렉스 해머', spr: 'tool_hammer', tier: 2, desc: '희귀 — 교수님표 리플렉스 해머' },
+    { id: 'tool_syringe', cat: 'tool', name: '거대 주사기 검', spr: 'tool_syringe', tier: 3, desc: '에픽 — 거대 주사기 검' },
+    { id: 'tool_ivpole', cat: 'tool', name: '수액 폴 랜스', spr: 'tool_ivpole', tier: 3, desc: '에픽 — 수액 폴 랜스' },
+    /* --- 등불 1 (기존) --- */
+    { id: 'rare_lantern', cat: 'lamp', name: '나이팅게일 등불', spr: 'lamp', tier: 2, desc: '나이팅게일의 등불' }
   ];
   var GACHA_CATS = [
-    { id: 'steth', name: '청진기 색' }, { id: 'cap', name: '캡 모양' }, { id: 'pet', name: '도트 펫' },
-    { id: 'bg', name: '배경' }, { id: 'lamp', name: '희귀 아이템' }
+    { id: 'steth', name: '청진기' }, { id: 'cap', name: '캡·모자' }, { id: 'gown', name: '가운·유니폼' },
+    { id: 'pet', name: '도트 펫' }, { id: 'bg', name: '배경' }, { id: 'effect', name: '이펙트' },
+    { id: 'tool', name: '무기·도구' }, { id: 'lamp', name: '등불' }
   ];
+  GACHA_ITEMS.forEach(function (it) {
+    var c = null;
+    for (var i = 0; i < GACHA_CATS.length; i++) if (GACHA_CATS[i].id === it.cat) c = GACHA_CATS[i];
+    it.catName = c ? c.name : it.cat;
+    it.rarity = GACHA_TIERS[it.tier].label;
+  });
   function gachaItem(id) { for (var i = 0; i < GACHA_ITEMS.length; i++) if (GACHA_ITEMS[i].id === id) return GACHA_ITEMS[i]; return null; }
   function getCoins() { var v = parseInt(lsGet('np_coins') || '0', 10); return (isNaN(v) || v < 0) ? 0 : v; }
   function setCoins(n) { lsSet('np_coins', String(Math.max(0, Math.floor(n)))); }
   function getOwned() { var v = parseJSON(lsGet('np_gacha_owned')); return Array.isArray(v) ? v : []; }
   function getEquip() { var v = parseJSON(lsGet('np_gacha_equip')); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
+  function getShards() { var v = parseInt(lsGet('np_gacha_shards') || '0', 10); return (isNaN(v) || v < 0) ? 0 : v; }
+  function getPity() {
+    var v = parseJSON(lsGet('np_gacha_pity'));
+    if (!v || typeof v !== 'object') v = {};
+    return { r: parseInt(v.r || '0', 10) || 0, e: parseInt(v.e || '0', 10) || 0, l: parseInt(v.l || '0', 10) || 0, total: parseInt(v.total || '0', 10) || 0 };
+  }
+  function savePity(c) { lsSet('np_gacha_pity', JSON.stringify(c)); }
   function equipForItem(item) {
     var e = {};
     if (!item) return e;
     if (item.cat === 'steth') e.steth = item.id;
     else if (item.cat === 'cap') e.cap = item.id;
+    else if (item.cat === 'gown') e.gown = item.id;
     else if (item.cat === 'pet') e.pet = item.id;
     else if (item.cat === 'bg') e.bg = item.id;
+    else if (item.cat === 'effect') e.effect = item.id;
+    else if (item.cat === 'tool') e.tool = item.id;
     else if (item.cat === 'lamp') e.lamp = item.id;
     return e;
+  }
+  function hasFullSet(cat) {
+    var owned = getOwned();
+    var list = GACHA_ITEMS.filter(function (it) { return it.cat === cat; });
+    if (!list.length) return false;
+    for (var i = 0; i < list.length; i++) if (owned.indexOf(list[i].id) < 0) return false;
+    return true;
+  }
+  function gachaSetInfo() {
+    var owned = getOwned();
+    var pets = GACHA_ITEMS.filter(function (it) { return it.cat === 'pet'; });
+    var bgs = GACHA_ITEMS.filter(function (it) { return it.cat === 'bg'; });
+    var pc = 0, bc = 0;
+    pets.forEach(function (it) { if (owned.indexOf(it.id) >= 0) pc++; });
+    bgs.forEach(function (it) { if (owned.indexOf(it.id) >= 0) bc++; });
+    return { petFull: pc === pets.length, bgFull: bc === bgs.length, petCount: pc, petTotal: pets.length, bgCount: bc, bgTotal: bgs.length };
+  }
+  function getSeasonalBanner() {
+    var t = todayKST(), md = t.slice(5);
+    var exam = lsGet('np_exam_date');
+    var dd = null;
+    if (exam && /^\d{4}-\d{2}-\d{2}$/.test(exam)) {
+      var p = exam.split('-');
+      var ex = Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      var tp = t.split('-');
+      var td = Date.UTC(parseInt(tp[0], 10), parseInt(tp[1], 10) - 1, parseInt(tp[2], 10));
+      dd = Math.round((ex - td) / 86400000);
+    }
+    if (md >= '12-28' || md <= '01-07') {
+      return { id: 'newyear', name: '새해 한정 배너', desc: '새해 복 많이 받으라냥! 한복·족두리·벚꽃잎·산타 픽업 UP', featured: ['cap_jokduri', 'gown_hanbok', 'eff_sakura', 'cap_santa'] };
+    }
+    if (dd !== null && dd >= 0 && dd <= 100) {
+      return { id: 'd100', name: '국시 D-100 응원 배너', desc: '국시 D-' + dd + '! 황금 차트·황금 후광·금색 청진기 픽업 UP', featured: ['eff_chart', 'eff_halo_gold', 'steth_gold'] };
+    }
+    if (md >= '06-01' && md <= '06-14') {
+      return { id: 'birthday', name: '생일 축하 배너', desc: '생일 축하! 하트 버블·고양이 펫·아이돌 의상 픽업 UP', featured: ['eff_hearts', 'pet_cat', 'gown_idol'] };
+    }
+    return { id: 'standard', name: '상시 배너', desc: '은하 청진기·아기 드래곤·불사조 픽업 UP', featured: ['steth_galaxy', 'pet_dragon', 'pet_phoenix', 'steth_dragon'] };
   }
   var gachaLast = null;
 
@@ -350,41 +590,80 @@
 
   function nurseSpriteLayers(tier, equip) {
     var layers = [{ name: tier.spr }];
+    var gw = equip && equip.gown ? gachaItem(equip.gown) : null;
+    if (gw && gw.spr) layers.push({ name: gw.spr });
     var st = equip && equip.steth ? gachaItem(equip.steth) : null;
-    if (st) layers.push({ name: 'steth', recolor: st.col });
+    if (st) { if (st.spr) layers.push({ name: st.spr }); else layers.push({ name: 'steth', recolor: st.col }); }
     var cp = equip && equip.cap ? gachaItem(equip.cap) : null;
     if (cp) layers.push({ name: cp.spr });
     return layers;
+  }
+  function effectHtml(ef) {
+    if (!ef) return '';
+    var cssOnly = { sparkle: 1, hearts: 1, sakura: 1, halo: 1, halo_gold: 1, rainbow: 1 };
+    if (cssOnly[ef.fx]) return '<span class="nurse-fx fx-' + ef.fx + '" aria-hidden="true"></span>';
+    return '<span class="nurse-fx fx-' + ef.fx + '" aria-hidden="true">' + pixSvg(ef.spr) + '</span>';
   }
   function nurseStageHtml(tier, equip) {
     var eq = equip || getEquip();
     var html = '';
     if (eq.bg) { var bg = gachaItem(eq.bg); if (bg) html += '<span class="nurse-bg ' + bg.spr + '"></span>'; }
     html += '<span class="nurse-svg">' + pixSvgMulti(nurseSpriteLayers(tier, eq)) + '</span>';
-    if (eq.pet) { var pet = gachaItem(eq.pet); if (pet) html += '<span class="nurse-pet">' + pixSvg(pet.spr) + '</span>'; }
-    if (eq.lamp) html += '<span class="nurse-lamp">' + pixSvg('lamp') + '</span>';
+    if (eq.tool) { var tl = gachaItem(eq.tool); if (tl) html += '<span class="nurse-tool" aria-hidden="true">' + pixSvg(tl.spr) + '</span>'; }
+    if (eq.pet) { var pet = gachaItem(eq.pet); if (pet) html += '<span class="nurse-pet" aria-hidden="true">' + pixSvg(pet.spr) + '</span>'; }
+    if (eq.effect) { var ef = gachaItem(eq.effect); if (ef) html += effectHtml(ef); }
+    if (eq.lamp) { var lamp = gachaItem(eq.lamp); if (lamp) html += '<span class="nurse-lamp" aria-hidden="true">' + pixSvg(lamp.spr || 'lamp') + '</span>'; }
     return html;
+  }
+  function equipSig(eq) {
+    return ['steth', 'cap', 'gown', 'pet', 'bg', 'effect', 'tool', 'lamp'].map(function (k) { return eq[k] || ''; }).join('|');
   }
   function paintHeroNurse(level) {
     var box = $('heroNurse');
     if (!box) return;
     var t = nurseTierFor(level);
     var eq = getEquip();
-    var sig = String(t.idx) + '#' + [eq.steth || '', eq.cap || '', eq.pet || '', eq.bg || '', eq.lamp || ''].join('|');
+    var sig = String(t.idx) + '#' + equipSig(eq);
     var prevTier = box.getAttribute('data-tier') || '';
     if (box.getAttribute('data-sig') === sig) return;
     box.classList.add('nurse-stage');
     box.innerHTML = nurseStageHtml(t, eq);
     box.setAttribute('data-sig', sig);
     box.setAttribute('data-tier', String(t.idx));
-    box.setAttribute('data-steth', eq.steth || '');
-    box.setAttribute('data-cap', eq.cap || '');
-    box.setAttribute('data-pet', eq.pet || '');
-    box.setAttribute('data-bg', eq.bg || '');
-    box.setAttribute('data-lamp', eq.lamp || '');
+    ['steth', 'cap', 'gown', 'pet', 'bg', 'effect', 'tool', 'lamp'].forEach(function (k) { box.setAttribute('data-' + k, eq[k] || ''); });
     if (prevTier !== String(t.idx)) {
       box.classList.remove('evolve'); void box.offsetWidth; box.classList.add('evolve');
     }
+  }
+
+  function tierTagHtml(tier) {
+    var ti = GACHA_TIERS[tier] || GACHA_TIERS[1];
+    return '<span class="gacha-tier-tag ' + ti.cls + '">' + ti.label + '</span>';
+  }
+  function renderGachaResultHtml(lv) {
+    if (!gachaLast || !gachaLast.results || !gachaLast.results.length) return '';
+    var results = gachaLast.results;
+    var top = 1;
+    results.forEach(function (r) { if (r.tier > top) top = r.tier; });
+    var html = '<div class="capsule-anim' + (gachaLast.fresh ? ' play' : '') + '" aria-hidden="true">' +
+      '<div class="capsule-machine"><i class="cm-top"></i><i class="cm-glass"></i><i class="cm-knob"></i><i class="cm-base"></i></div>' +
+      '<div class="capsule"><i class="cap-top"></i><i class="cap-bot"></i></div>' +
+    '</div><div class="gacha-cards' + (results.length > 1 ? ' multi' : '') + '">';
+    results.forEach(function (r, i) {
+      var it = gachaItem(r.id); if (!it) return;
+      var ti = GACHA_TIERS[r.tier] || GACHA_TIERS[1];
+      html += '<div class="gacha-reveal ' + ti.cls + (r.dup ? ' dup' : '') + (gachaLast.fresh ? ' pop' : '') + '" style="--i:' + i + ';animation-delay:' + (gachaLast.fresh ? (1.05 + i * 0.12) : 0) + 's" data-tier="' + r.tier + '">' +
+        '<span class="gacha-reveal-spr nurse-stage">' + nurseStageHtml(nurseTierFor(lv), equipForItem(it)) + '</span>' +
+        '<div class="gacha-reveal-txt">' +
+          '<b>' + (r.dup ? '중복! ' : 'NEW! ') + esc(it.name) + '</b>' +
+          '<span>' + esc(it.catName) + ' · ' + tierTagHtml(r.tier) + (r.pity ? ' · <em class="pity-tag">천장!</em>' : '') + '</span>' +
+          '<em>' + (r.dup ? '보유 중인 아이템 — 코인 ' + r.refund + '개 환급 + 중복 파편 +' + (r.tier >= 3 ? 2 : 1) : (it.flavor ? '“' + esc(it.flavor) + '”' : '새 아이템 획득! 도감에서 탭해 장착할 수 있다.')) + '</em>' +
+        '</div>' +
+        '<span class="gacha-beam ' + ti.cls + '" aria-hidden="true"></span>' +
+      '</div>';
+    });
+    html += '</div>';
+    return html;
   }
 
   function renderGachaBox() {
@@ -392,53 +671,61 @@
     if (!box) return;
     var coins = getCoins(), owned = getOwned(), eq = getEquip();
     var lv = levelOf(getExp());
-    var resHtml = '';
-    if (gachaLast) {
-      var it = gachaItem(gachaLast.id);
-      if (it) {
-        resHtml = '<div class="gacha-reveal' + (gachaLast.dup ? ' dup' : '') + (it.rare ? ' rare' : '') + (gachaLast.fresh ? ' pop' : '') + '" id="gachaReveal">' +
-          '<span class="nurse-stage gacha-reveal-spr">' + nurseStageHtml(nurseTierFor(lv), equipForItem(it)) + '</span>' +
-          '<div class="gacha-reveal-txt">' +
-            '<b>' + (gachaLast.dup ? '중복! ' : 'NEW! ') + esc(it.name) + '</b>' +
-            '<span>' + esc(it.catName) + ' · ' + esc(it.rarity) + '</span>' +
-            '<em>' + (gachaLast.dup ? '이미 가진 아이템이라 코인 1개를 돌려받았다!' : '새 아이템 획득! 아래 도감에서 탭해 장착할 수 있다.') + '</em>' +
-          '</div>' +
-        '</div>';
-      }
-    }
+    var total = GACHA_ITEMS.length;
+    var ownedUnique = GACHA_ITEMS.filter(function (it) { return owned.indexOf(it.id) >= 0; }).length;
+    var pct = total ? Math.round(ownedUnique / total * 100) : 0;
+    var pity = getPity();
+    var banner = getSeasonalBanner();
+    var sets = gachaSetInfo();
+    var resHtml = renderGachaResultHtml(lv);
     var catsHtml = GACHA_CATS.map(function (c) {
       var items = GACHA_ITEMS.filter(function (it) { return it.cat === c.id; });
       var ownCnt = items.filter(function (it) { return owned.indexOf(it.id) >= 0; }).length;
       var tiles = items.map(function (it) {
         var own = owned.indexOf(it.id) >= 0;
         var on = eq[it.cat] === it.id;
+        var ti = GACHA_TIERS[it.tier];
         if (!own) {
-          return '<div class="gacha-item locked" data-item="' + it.id + '">' +
-            '<span class="nurse-stage gacha-preview">' + nurseStageHtml(nurseTierFor(lv), equipForItem(it)) + '</span>' +
-            '<span class="gacha-name">???</span><span class="gacha-state">미보유</span></div>';
+          return '<div class="gacha-item locked ' + ti.cls + '" data-item="' + it.id + '">' +
+            '<span class="nurse-stage gacha-preview silhouette">' + nurseStageHtml(nurseTierFor(lv), equipForItem(it)) + '</span>' +
+            '<span class="gacha-name">???</span>' + tierTagHtml(it.tier) + '<span class="gacha-state">미보유</span></div>';
         }
-        return '<button class="gacha-item owned' + (on ? ' equipped' : '') + '" type="button" data-item="' + it.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        return '<button class="gacha-item owned ' + ti.cls + (on ? ' equipped' : '') + '" type="button" data-item="' + it.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(it.flavor ? (it.desc + ' · ' + it.flavor) : it.desc) + '">' +
           '<span class="nurse-stage gacha-preview">' + nurseStageHtml(nurseTierFor(lv), equipForItem(it)) + '</span>' +
-          '<span class="gacha-name">' + esc(it.name) + '</span>' +
-          (it.rare ? '<span class="gacha-rare-tag">' + esc(it.rarity) + '</span>' : '') +
+          '<span class="gacha-name">' + esc(it.name) + '</span>' + tierTagHtml(it.tier) +
           '<span class="gacha-state">' + (on ? '장착 중 · 탭해서 해제' : '탭해서 장착') + '</span></button>';
       }).join('');
-      return '<div class="gacha-cat"><div class="gacha-cat-title"><span>' + esc(c.name) + '</span><span>' + ownCnt + ' / ' + items.length + '</span></div>' +
+      return '<div class="gacha-cat" data-cat="' + c.id + '"><div class="gacha-cat-title"><span>' + esc(c.name) + '</span><span>' + ownCnt + ' / ' + items.length + '</span></div>' +
         '<div class="gacha-grid">' + tiles + '</div></div>';
     }).join('');
+    var featNames = banner.featured.map(function (id) { var it = gachaItem(id); return it ? it.name : id; }).join(' · ');
     box.innerHTML =
       '<div class="gacha-box">' +
-        '<div class="gacha-head"><span class="gacha-title">간호사 도트 가챠</span><span class="coin-pill" id="coinPill">🪙 코인 <b id="coinCount">' + coins + '</b>개</span></div>' +
-        '<p class="gacha-note">오늘 목표 달성 시 +1 · 오늘의 보스 격파 시 +2 · 중복 뽑기 시 +1 환급 · 과금 없음(공부 보상 전용)</p>' +
-        '<button class="primary-btn gacha-draw" id="gachaDrawBtn" type="button"' + (coins < 1 ? ' disabled' : '') + '>🪙 코인 1개로 뽑기' + (coins < 1 ? ' (코인 부족)' : '') + '</button>' +
+        '<div class="gacha-head"><span class="gacha-title">간호사 도트 가챠</span>' +
+          '<span class="gacha-pills"><span class="coin-pill" id="coinPill">🪙 코인 <b id="coinCount">' + coins + '</b>개</span>' +
+          '<span class="coin-pill shard-pill">💠 파편 <b id="shardCount">' + getShards() + '</b></span></span></div>' +
+        '<div class="gacha-progress"><div class="gp-top"><span>도감 완성도</span><b id="gachaPct">' + pct + '%</b><span>' + ownedUnique + ' / ' + total + '종</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" id="gachaPctBar" style="width:' + pct + '%"></div></div></div>' +
+        '<div class="gacha-banner banner-' + banner.id + '"><b>🎀 ' + esc(banner.name) + '</b><span>' + esc(banner.desc) + '</span><em>픽업: ' + esc(featNames) + '</em></div>' +
+        '<p class="gacha-note">등급 확률 · 일반 60% / 희귀 25% / 에픽 11% / 전설 3.5% / 신화 0.5% · 10연차 9코인(희귀+ 확정) · 5연차 5코인 · 1회 1코인</p>' +
+        '<p class="gacha-note">천장: 희귀+ 10회 · 에픽+ 30회 · 전설+ 80회 — 남은 횟수 <b>' + Math.max(0, 10 - pity.r) + ' / ' + Math.max(0, 30 - pity.e) + ' / ' + Math.max(0, 80 - pity.l) + '</b> · 중복 환급(일반1·희귀2·에픽5·전설15·신화40)+파편</p>' +
+        '<div class="gacha-btn-row">' +
+          '<button class="primary-btn gacha-draw" id="gachaDrawBtn" type="button"' + (coins < 1 ? ' disabled' : '') + '>1회 뽑기' + (coins < 1 ? ' (부족)' : ' · 1🪙') + '</button>' +
+          '<button class="pill-btn gacha-draw5" id="gachaDraw5Btn" type="button"' + (coins < 5 ? ' disabled' : '') + '>5연차 · 5🪙</button>' +
+          '<button class="primary-btn gacha-draw10" id="gachaDraw10Btn" type="button"' + (coins < 9 ? ' disabled' : '') + '>10연차 · 9🪙</button>' +
+        '</div>' +
         '<div class="gacha-result" id="gachaResult">' + resHtml + '</div>' +
-        catsHtml +
-        '<div class="gacha-foot"><span class="gacha-note">보유 ' + owned.length + ' / ' + GACHA_ITEMS.length + '종</span>' +
+        '<div class="gacha-set-row"><span class="gacha-set-chip' + (sets.petFull ? ' on' : '') + '">펫 풀세트: EXP +5% (' + sets.petCount + '/' + sets.petTotal + ')</span>' +
+          '<span class="gacha-set-chip' + (sets.bgFull ? ' on' : '') + '">배경 풀세트: 일일 출석 코인 +1 (' + sets.bgCount + '/' + sets.bgTotal + ')</span></div>' +
+        '<div class="gacha-foot"><span class="gacha-note">보유 ' + ownedUnique + ' / ' + total + '종 · 오늘 목표 달성 +1 · 보스 격파 +2 · 일일 출석 +1 · 주간 보상 +3</span>' +
         '<button class="mini-btn" id="gachaUnequipBtn" type="button">장착 모두 해제</button></div>' +
+        catsHtml +
       '</div>';
     if (gachaLast) gachaLast.fresh = false;
-    $('gachaDrawBtn').addEventListener('click', drawGacha);
-    $('gachaUnequipBtn').addEventListener('click', function () {
+    var draw1 = $('gachaDrawBtn'); if (draw1) draw1.addEventListener('click', function () { drawGacha(1); });
+    var draw5 = $('gachaDraw5Btn'); if (draw5) draw5.addEventListener('click', function () { drawGacha(5); });
+    var draw10 = $('gachaDraw10Btn'); if (draw10) draw10.addEventListener('click', function () { drawGacha(10); });
+    if ($('gachaUnequipBtn')) $('gachaUnequipBtn').addEventListener('click', function () {
       lsSet('np_gacha_equip', '{}');
       SFX.play('select');
       gachaLast = null;
@@ -451,20 +738,74 @@
     }
   }
 
-  function drawGacha() {
-    var coins = getCoins();
-    if (coins < 1) { showToast('코인이 부족하다! 오늘 목표를 달성해 보자', 'bad'); SFX.play('wrong'); return; }
-    setCoins(coins - 1);
-    var pool = GACHA_ITEMS.filter(function (it) { return !it.rare; });
+  function rollTier() {
     var r = Math.random() * 100;
-    var item = r < 3 ? gachaItem('rare_lantern') : pool[Math.floor(Math.random() * pool.length)];
+    if (r < 0.5) return 5;
+    if (r < 4.0) return 4;
+    if (r < 15.0) return 3;
+    if (r < 40.0) return 2;
+    return 1;
+  }
+  function rollOneGacha() {
+    var c = getPity();
+    c.r++; c.e++; c.l++; c.total++;
+    var tier = rollTier();
+    var pityHit = false;
+    if (c.l >= 80 && tier < 4) { tier = Math.random() < 0.125 ? 5 : 4; pityHit = true; }
+    else if (c.e >= 30 && tier < 3) { tier = 3; pityHit = true; }
+    else if (c.r >= 10 && tier < 2) { tier = 2; pityHit = true; }
+    if (pityHit) lsSet('np_pity_hit', '1');
+    if (tier >= 2) c.r = 0;
+    if (tier >= 3) c.e = 0;
+    if (tier >= 4) c.l = 0;
+    savePity(c);
+    var pool = GACHA_ITEMS.filter(function (it) { return it.tier === tier; });
+    var banner = getSeasonalBanner();
+    var feat = pool.filter(function (it) { return banner.featured.indexOf(it.id) >= 0; });
+    var item = (feat.length && Math.random() < 0.18) ? feat[Math.floor(Math.random() * feat.length)] : pool[Math.floor(Math.random() * pool.length)];
     var owned = getOwned();
     var dup = owned.indexOf(item.id) >= 0;
-    if (dup) { setCoins(getCoins() + 1); }
-    else { owned.push(item.id); lsSet('np_gacha_owned', JSON.stringify(owned)); }
-    gachaLast = { id: item.id, dup: dup, fresh: true };
-    if (dup) { SFX.play('select'); showToast('중복! 코인 1개 환급', 'good'); }
-    else { SFX.play('badge'); if (!item.rare) centerConfetti(36); }
+    var refund = 0;
+    if (dup) {
+      refund = GACHA_TIERS[tier].refund;
+      setCoins(getCoins() + refund);
+      lsSet('np_gacha_shards', String(getShards() + (tier >= 3 ? 2 : 1)));
+    } else {
+      owned.push(item.id);
+      lsSet('np_gacha_owned', JSON.stringify(owned));
+    }
+    return { id: item.id, dup: dup, tier: tier, pity: pityHit, refund: refund };
+  }
+  function drawGacha(mode) {
+    var count = mode === 10 ? 10 : (mode === 5 ? 5 : 1);
+    var cost = mode === 10 ? 9 : count;
+    var coins = getCoins();
+    if (coins < cost) { showToast('코인이 부족하다! 오늘 목표를 달성해 보자', 'bad'); SFX.play('wrong'); return; }
+    setCoins(coins - cost);
+    var results = [];
+    for (var i = 0; i < count; i++) results.push(rollOneGacha());
+    gachaLast = { results: results, mode: mode, fresh: true, at: Date.now() };
+    SFX.play('capsule');
+    var top = 0;
+    results.forEach(function (r) { if (r.tier > top) top = r.tier; });
+    if (top >= 5) {
+      SFX.play('j_mythic');
+      mythicShow();
+      if (typeof setEgg === 'function') setEgg('mythic');
+    } else if (top === 4) {
+      SFX.play('j_legend');
+      flashScreen();
+      centerConfetti(70);
+      showToast('교수님: “오호?! 전설이 나왔군!”', 'good');
+    } else if (top === 3) {
+      SFX.play('j_epic');
+      centerConfetti(34);
+    } else if (top === 2) {
+      SFX.play('j_rare');
+    } else {
+      SFX.play('j_common');
+    }
+    if (results.some(function (r) { return r.pity; })) SFX.play('pity');
     updateHeader(false);
   }
 
@@ -496,22 +837,29 @@
     var startExp = (cur.min - 1) * EXP_PER_LEVEL;
     var endExp = next ? (next.min - 1) * EXP_PER_LEVEL : startExp + 1;
     var pct = next ? Math.max(0, Math.min(100, Math.round((exp - startExp) / (endExp - startExp) * 100))) : 100;
+    var eggs = getEggMap();
+    var eggHtml = '';
+    Object.keys(eggs).forEach(function (k) {
+      var nm = EGG_NAMES[k] || k;
+      eggHtml += '<span class="egg-chip">✦ ' + esc(nm) + '</span>';
+    });
     hero.innerHTML =
       '<div class="ns-hero-figure">' +
-        '<div class="ns-hero-spr nurse-stage' + (cur.idx === 5 ? ' divine' : '') + '">' + nurseStageHtml(cur) + '</div>' +
+        '<div class="ns-hero-spr nurse-stage' + (cur.idx >= 14 ? ' divine' : '') + (cur.idx === 15 ? ' final' : '') + '" style="--ns:52px">' + nurseStageHtml(cur) + '</div>' +
         (hasResearcherTitle() ? '<span class="researcher-title" id="sheetResearcherTitle">간호 연구자</span>' : '') +
       '</div>' +
       '<div class="ns-hero-main">' +
-        '<div class="ns-hero-kicker">현재 Lv.' + lv + ' · ' + cur.idx + '단계</div>' +
+        '<div class="ns-hero-kicker">현재 Lv.' + lv + ' · ' + cur.idx + '단계 / 15</div>' +
         '<div class="ns-hero-name">' + esc(cur.name) + '</div>' +
         '<div class="ns-hero-title">칭호 · ' + esc(cur.title) + '</div>' +
         '<div class="ns-hero-next">' + (next ? ('다음 진화: Lv.' + next.min + ' ' + esc(next.name) + ' · <span class="ns-rem" id="nsRemExp">' + remTxt + '</span>') : '최종 진화 완료!') + '</div>' +
         '<div class="ns-bar"><i style="width:' + pct + '%"></i></div>' +
+        (eggHtml ? '<div class="egg-badges">' + eggHtml + '</div>' : '') +
       '</div>';
     list.innerHTML = NURSE_TIERS.map(function (t) {
       var state = t.idx === cur.idx ? 'now' : (lv >= t.min ? 'done' : 'locked');
       var stateText = state === 'now' ? '현재' : (state === 'done' ? '완료' : 'Lv.' + t.min + ' 필요');
-      return '<div class="tier-card ' + state + (t.idx === 5 ? ' divine' : '') + '" data-tier="' + t.idx + '">' +
+      return '<div class="tier-card ' + state + (t.idx >= 14 ? ' divine' : '') + (t.idx === 15 ? ' final' : '') + '" data-tier="' + t.idx + '" role="button" tabindex="0">' +
         '<div class="tier-spr nurse-stage" style="--ns:36px">' + nurseStageHtml(t) + '</div>' +
         '<div class="tier-main">' +
           '<div class="tier-head"><span class="tier-step">' + t.idx + '단계</span><b class="tier-name">' + esc(t.name) + '</b><span class="tier-req">' + nurseTierRange(t) + '</span>' +
@@ -524,6 +872,7 @@
         '</div>' +
       '</div>';
     }).join('');
+    bindKonami();
     renderGachaBox();
   }
   function openNurseSheet() {
@@ -693,6 +1042,10 @@
           '<p class="hs-fail-sub">' + s.correct + ' / ' + s.qs.length + ' 정답 · 칭호는 얻지 못했다.</p>' +
           '<div class="next-row"><button class="primary-btn" id="hsExitBtn" type="button">돌아가기</button></div>' +
         '</div>';
+      if (lsGet('np_hidden_consolation_day') !== todayKST()) {
+        lsSet('np_hidden_consolation_day', todayKST());
+        setCoins(getCoins() + 1);
+      }
       SFX.play('fire');
       fxParticles = [];
       if (fxCtx) fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -717,18 +1070,25 @@
   function profAffLine(kind) {
     var lv = profAffLevel();
     if (kind === 'wrong') {
-      if (lv >= 5) return '제법이구나, 다음엔 맞혀라!';
-      if (lv >= 3) return '조금 나아졌군!';
-      if (lv >= 2) return '또 틀렸군! 공부해!';
+      if (lv >= 7) return '한 번 더 잘 생각해 보게.';
+      if (lv >= 5) return '아직 배우는 중이지.';
+      if (lv >= 3) return '또 틀렸군! 공부해!';
       return '또 틀렸잖아!';
     }
     if (kind === 'praise') {
-      if (lv >= 5) return '제법이구나';
-      if (lv >= 3) return '조금 나아졌군';
-      if (lv >= 2) return '한 문제 더 맞혀 봐라';
+      if (lv >= 10) return '내 제자 중 최고다!';
+      if (lv >= 7) return '기대한다, 다음 문제도.';
+      if (lv >= 5) return '자네, 가능성이 보여.';
+      if (lv >= 3) return '흠, 제법이구나.';
       return '운이 좋았군';
     }
-    return lv >= 5 ? '제법이구나, 풀어라' : '풀어!!!';
+    if (kind === 'wrong3') return '뿅망치 맛 좀 봐라!';
+    if (kind === 'perfect') return hasResearcherTitle() ? '...대학원 생각 없나?' : '';
+    if (lv >= 10) return '내 제자 중 최고다. 풀어라!';
+    if (lv >= 7) return '오늘도 왔구나. 기대한다.';
+    if (lv >= 5) return '자네, 가능성이 보여.';
+    if (lv >= 3) return '흠, 제법이구나.';
+    return '풀어!!!';
   }
   function addAff(d) {
     var before = getAff();
@@ -743,14 +1103,32 @@
     { id: 'streak3', name: '3일 연속', desc: '연속학습 3일', col: '#ffa63d', cond: function (st) { return st.streak >= 3; } },
     { id: 'streak7', name: '7일 연속', desc: '연속학습 7일', col: '#ff5fa2', cond: function (st) { return st.streak >= 7; } },
     { id: 'exp500', name: 'EXP 500', desc: '누적 EXP 500 달성', col: '#3ae8ff', cond: function (st) { return st.exp >= 500; } },
-    { id: 'lv5', name: 'Lv.5 달성', desc: '올드간호사 진화', col: '#b191ff', cond: function (st) { return st.level >= 5; } },
+    { id: 'lv5', name: 'Lv.5 달성', desc: '국시 준비생 진화', col: '#b191ff', cond: function (st) { return st.level >= 5; } },
     { id: 'subject', name: '과목 마스터', desc: '한 과목 100% 완료', col: '#ffd93d', cond: function (st) { return st.mastered >= 1; } },
     { id: 'combo10', name: '콤보 10', desc: '게임에서 10콤보 달성', col: '#ff6272', cond: function (st) { return st.maxCombo >= 10; } },
     { id: 'profclear', name: '교수님 피하기 성공', desc: '10문제 라운드 생존', col: '#ffd93d', cond: function (st) { return st.profClears >= 1; } },
     { id: 'purify5', name: '오답 정화 5', desc: '오답 도감 5개 해결', col: '#5cf28f', cond: function (st) { return st.resolved >= 5; } },
     { id: 'hammer', name: '뿅망치 데뷔', desc: '오답으로 뿅망치를 맞았다', col: '#ffa63d', cond: function (st) { return st.hammered >= 1; } },
-    { id: 'boss', name: '보스 격파', desc: '오늘의 보스전 보스 격파', col: '#ff5fa2', cond: function (st) { return st.bossClears >= 1; } }
+    { id: 'boss', name: '보스 격파', desc: '오늘의 보스전 보스 격파', col: '#ff5fa2', cond: function (st) { return st.bossClears >= 1; } },
+    { id: 'ecg', name: 'ECG 마스터', desc: '심전도 게임에서 10콤보', col: '#5cf28f', cond: function (st) { return st.ecgCombo >= 10; } },
+    { id: 'triage', name: '분류의 달인', desc: 'KTAS 분류에서 20콤보', col: '#ff6272', cond: function (st) { return st.triageCombo >= 20; } },
+    { id: 'memory', name: '짝 맞추기 왕', desc: '약물 짝 맞추기에서 20쌍 성공', col: '#b191ff', cond: function (st) { return st.memoryBest >= 20; } },
+    { id: 'relay', name: '계산기 인간', desc: '계산 릴레이 15연속 정답', col: '#ffa63d', cond: function (st) { return st.relayBest >= 15; } },
+    { id: 'anatomy', name: '해부학 박사', desc: '해부학 라벨링에서 10문제 정답', col: '#3ae8ff', cond: function (st) { return st.anatomyBest >= 10; } },
+    { id: 'collector', name: '가챠 수집가', desc: '가챠 도감 50% 달성', col: '#ffd93d', cond: function (st) { return st.gachaPct >= 50; } },
+    { id: 'mythic', name: '신화 수집가', desc: '신화 등급 아이템 보유', col: '#ff5fa2', cond: function (st) { return st.mythic; } },
+    { id: 'pity', name: '천장 돌파', desc: '가챠 천장(확정) 발동', col: '#ff5fa2', cond: function (st) { return st.pityHit; } },
+    { id: 'nightingale', name: '나이팅게일', desc: '최종 진화 Lv.15 달성', col: '#fff1a8', cond: function (st) { return st.finalForm; } },
+    { id: 'night_worker', name: '야간 근무자', desc: '숨은 업적', hidden: true, col: '#b191ff', cond: function (st) { return st.nightWorker; } }
   ];
+  function badgeGrades() {
+    var owned = getOwned();
+    var ownedCnt = GACHA_ITEMS.filter(function (it) { return owned.indexOf(it.id) >= 0; }).length;
+    return {
+      pct: Math.round(ownedCnt / GACHA_ITEMS.length * 100),
+      mythic: GACHA_ITEMS.some(function (it) { return it.tier === 5 && owned.indexOf(it.id) >= 0; })
+    };
+  }
   function getBadgeMap() { var v = parseJSON(lsGet('np_badges')); return (v && typeof v === 'object') ? v : {}; }
   function badgeStats() {
     var q = quizStats(), c = caseStats();
@@ -762,12 +1140,22 @@
     var mastered = 0;
     QUIZ.forEach(function (s) { var ss = subjectStats(s); if (ss.total && ss.done === ss.total) mastered++; });
     var maxCombo = 0;
-    ['prof', 'lab', 'nanda', 'drug', 'survive'].forEach(function (g) { var v = parseInt(lsGet('np_bestcombo_' + g) || '0', 10) || 0; if (v > maxCombo) maxCombo = v; });
+    (typeof GAME_ORDER !== 'undefined' ? GAME_ORDER : ['prof', 'lab', 'nanda', 'drug', 'survive']).forEach(function (g) { var v = parseInt(lsGet('np_bestcombo_' + g) || '0', 10) || 0; if (v > maxCombo) maxCombo = v; });
+    var gg = badgeGrades();
     return {
       answered: q.done + c.done, streak: st.n || 0, exp: exp, level: levelOf(exp), mastered: mastered,
       maxCombo: maxCombo, profClears: parseInt(lsGet('np_prof_clears') || '0', 10) || 0,
       resolved: resolved, hammered: parseInt(lsGet('np_hammered') || '0', 10) || 0,
-      bossClears: bossClearsCount()
+      bossClears: bossClearsCount(),
+      ecgCombo: parseInt(lsGet('np_bestcombo_ecg') || '0', 10) || 0,
+      triageCombo: parseInt(lsGet('np_bestcombo_triage') || '0', 10) || 0,
+      memoryBest: parseInt(lsGet('np_memory_best') || '0', 10) || 0,
+      relayBest: parseInt(lsGet('np_relay_best') || '0', 10) || 0,
+      anatomyBest: parseInt(lsGet('np_anatomy_best') || '0', 10) || 0,
+      gachaPct: gg.pct, mythic: gg.mythic,
+      pityHit: lsGet('np_pity_hit') === '1',
+      finalForm: levelOf(exp) >= 15,
+      nightWorker: hasEgg('night_worker')
     };
   }
   function checkBadges() {
@@ -913,6 +1301,12 @@
     var st = getStreak();
     if ($('hdrStreakN')) $('hdrStreakN').textContent = String(st.n);
     var sp = $('hdrStreak');
+    if (sp) {
+      var sn = st.n || 0;
+      sp.classList.toggle('flame-1', sn >= 3);
+      sp.classList.toggle('flame-2', sn >= 7);
+      sp.classList.toggle('flame-3', sn >= 14);
+    }
     if (sp && streakBumped) {
       sp.classList.remove('bump');
       void sp.offsetWidth;
@@ -945,9 +1339,39 @@
       lsSet('np_streak', JSON.stringify(st));
       bumped = true;
     }
+    if (bumped) {
+      var ms = [3, 7, 14, 30];
+      var given = parseJSON(lsGet('np_streak_ms')) || [];
+      if (!Array.isArray(given)) given = [];
+      for (var mi = 0; mi < ms.length; mi++) {
+        if (st.n >= ms[mi] && given.indexOf(ms[mi]) < 0) {
+          given.push(ms[mi]);
+          lsSet('np_streak_ms', JSON.stringify(given));
+          (function (dayNo) {
+            var bonus = dayNo === 3 ? 1 : (dayNo === 7 ? 2 : (dayNo === 14 ? 3 : 5));
+            setCoins(getCoins() + bonus);
+            setTimeout(function () { showToast('🔥 연속학습 ' + dayNo + '일 달성! 🪙 코인 +' + bonus, 'good'); SFX.play('coin'); }, 900);
+          })(ms[mi]);
+        }
+      }
+    }
     var before = getExp();
     var lvBefore = levelOf(before);
     var gain = correct ? baseExp : (wrongExp == null ? 2 : wrongExp);
+    if (correct && hasFullSet('pet')) gain = Math.max(gain + 1, Math.round(gain * 1.05));
+    var log = parseJSON(lsGet('np_daily_log')) || {};
+    if (log[t]) { log[t] = { a: (log[t].a || 0) + 1, c: (log[t].c || 0) + (correct ? 1 : 0) }; }
+    else { log[t] = { a: 1, c: correct ? 1 : 0 }; }
+    var cutoff = dateAdd(t, -30), logKeep = {};
+    for (var dk in log) if (Object.prototype.hasOwnProperty.call(log, dk) && dk >= cutoff) logKeep[dk] = log[dk];
+    lsSet('np_daily_log', JSON.stringify(logKeep));
+    if (!correct) {
+      var ws = (parseInt(lsGet('np_wrong_streak') || '0', 10) || 0) + 1;
+      lsSet('np_wrong_streak', String(ws));
+      if (ws > 0 && ws % 3 === 0) setTimeout(function () { showToast('교수님: “뿅망치 맛 좀 봐라!”', 'bad'); SFX.play('wrong'); }, 260);
+    } else {
+      lsSet('np_wrong_streak', '0');
+    }
     var after = before + gain;
     lsSet('np_exp', String(after));
     var lvAfter = levelOf(after);
@@ -1092,6 +1516,7 @@
       '<span class="lu-text">LEVEL UP! Lv.' + level + '<small>' + esc(tier.name) + ' · ' + esc(tier.title) + ' · ' + (next ? ('다음 Lv.' + next.min + ' ' + esc(next.name)) : '최종 진화 완료!') + '</small></span>';
     document.body.appendChild(el);
     centerConfetti(70);
+    if (typeof fireworksShow === 'function') fireworksShow(5);
     SFX.play('level');
     var badge = $('hdrLevelBadge');
     if (badge) { badge.classList.remove('bump'); void badge.offsetWidth; badge.classList.add('bump'); }
@@ -1145,6 +1570,7 @@
       };
     }
     lsSet(wnKey(uid), JSON.stringify(entry));
+    if (typeof checkWrongEgg === 'function') checkWrongEgg();
     if (!silent) showToast('📕 오답노트에 저장됨', 'bad');
     return entry;
   }
@@ -1159,7 +1585,7 @@
     if (!ex) return;
     ex.r = val !== false;
     lsSet(wnKey(uid), JSON.stringify(ex));
-    if (ex.r) checkBadges();
+    if (ex.r) { checkBadges(); if (typeof questMark === 'function') questMark('wn', uid); }
   }
   function deleteWrongNote(uid) { lsDel(wnKey(uid)); }
 
@@ -1208,6 +1634,7 @@
     if (tab === 'pharm') ensurePharm();
     if (tab === 'games' && !game) renderGameHome();
     if (tab === 'wrong') renderWrongHome();
+    if (typeof BGM !== 'undefined') BGM.sync(tab);
   }
 
   /* ================= 퀴즈: 홈/챕터 ================= */
@@ -1484,7 +1911,11 @@
     });
     $('summaryBackBtn').addEventListener('click', function () { backToQuizChapters(s); });
     updateQuizProgress();
-    if (n > 0 && c === n) maybeHiddenStage();
+    if (n > 0 && c === n) {
+      if (typeof questMark === 'function') questMark('perfect');
+      if (typeof checkMidnightWorker === 'function') checkMidnightWorker(true);
+      maybeHiddenStage();
+    }
   }
 
   /* ================= 통합 사례 ================= */
@@ -2193,7 +2624,7 @@
   });
   var PH_GROUPS = PH_GROUP_ORDER.filter(function (g) { return DRUGS.some(function (d) { return d.group === g; }); });
   DRUGS.forEach(function (d) { if (PH_GROUPS.indexOf(d.group) < 0) PH_GROUPS.push(d.group); });
-  var phView = 'card', phGroup = 'all', phQuery = '', phReady = false;
+  var phView = 'card', phGroup = 'all', phQuery = '', phReady = false, phAntidoteOnly = false;
 
   function renderPhGroupChips() {
     var box = $('phGroupChips');
@@ -2207,9 +2638,20 @@
     box.innerHTML = html;
   }
 
+  function phHasAntidote(d) { return !!(d && d.antidote && d.antidote !== '-' && !/^없음/.test(d.antidote)); }
+  function renderPhAntidoteChip() {
+    var b = $('phAntidoteChip');
+    if (!b) return;
+    var n = 0;
+    for (var i = 0; i < DRUGS.length; i++) if (phHasAntidote(DRUGS[i])) n++;
+    b.textContent = '💊 해독제 있는 약물만 (' + n + ')';
+    b.classList.toggle('active', phAntidoteOnly);
+    b.setAttribute('aria-pressed', phAntidoteOnly ? 'true' : 'false');
+  }
   function phFilteredList() {
     var q = phQuery.trim().toLowerCase();
     return DRUGS.filter(function (d) {
+      if (phAntidoteOnly && !phHasAntidote(d)) return false;
       if (q) return d.hay.indexOf(q) >= 0;
       if (phGroup !== 'all' && d.group !== phGroup) return false;
       return true;
@@ -2225,6 +2667,7 @@
     var list = phFilteredList();
     var q = phQuery.trim();
     var ctx = q ? ' · 전체 검색' : (phGroup === 'all' ? ' · 전체' : ' · ' + phGroup);
+    if (phAntidoteOnly) ctx += ' · 해독제 있음';
     if ($('phCount')) $('phCount').textContent = list.length + '개 약물' + ctx;
     var box = $('phArea');
     if (!box) return;
@@ -2267,6 +2710,7 @@
     phReady = true;
     renderPhViewChips();
     renderPhGroupChips();
+    renderPhAntidoteChip();
     renderPhArea();
     if ($('phSub')) $('phSub').textContent = '약물 ' + DRUGS.length + '개 · ' + PH_GROUPS.length + '개 약물군 · 해독제·부작용·금기·모니터링 비교';
   }
@@ -2530,6 +2974,7 @@
   }
 
   function renderToolFlash() {
+    if (typeof questMark === 'function') questMark('flash');
     var box = $('toolFlashList');
     if (!box) return;
     var all = TOOLS.flashcards.map(function (f) {
@@ -2692,7 +3137,7 @@
     }
   }
 
-  /* ================= 게임 5종 ================= */
+  /* ================= 게임 10종 (기존 5 + 신규 5) ================= */
   var GAMES = {
     prof: {
       title: '교수님 피하기', icon: 'icon_prof',
@@ -2718,9 +3163,34 @@
       title: '오답 서바이벌', icon: 'icon_heart',
       desc: '오답 도감의 미해결 문제에 도전 — 하트 3개, 연속으로 맞히면 콤보 점수가 오른다. 맞히면 정화 처리!',
       bestKey: 'np_best_survive', time: 0, exp: 7, basePts: 10
+    },
+    ecg: {
+      title: '심전도 응급 판독', icon: 'icon_ecg',
+      desc: '도트 ECG 파형을 보고 리듬·응급 상황을 10초 안에 맞혀라! 문제마다 10초 제한 · 60초 · 콤보 점수',
+      bestKey: 'np_best_ecg', time: 60, exp: 8, basePts: 15
+    },
+    memory: {
+      title: '약물 짝 맞추기 메모리', icon: 'icon_memory',
+      desc: '카드를 뒤집어 약물↔해독제·길항제 짝을 맞혀라! 4쌍 보드 클리어 보너스 +40점 · 60초',
+      bestKey: 'np_best_memory', time: 60, exp: 7, basePts: 12
+    },
+    triage: {
+      title: '응급실 KTAS 분류', icon: 'icon_triage',
+      desc: '환자 카드를 보고 KTAS 1~5를 빠르게 분류! 틀리면 교수님 뿅망치 · 60초 · 콤보 점수',
+      bestKey: 'np_best_triage', time: 60, exp: 8, basePts: 14
+    },
+    anatomy: {
+      title: '해부학 라벨링', icon: 'icon_anatomy',
+      desc: '도트 인체 그림에서 장기 위치를 탭! 장기 이름을 보고 빠르게 찾아라 · 60초',
+      bestKey: 'np_best_anatomy', time: 60, exp: 7, basePts: 12
+    },
+    relay: {
+      title: '간호 계산 릴레이', icon: 'icon_relay',
+      desc: '약물계산을 연달아 풀어라! 정답마다 +4초 · 하트 3개 · 30초 시작 · 연속 정답 보너스',
+      bestKey: 'np_best_relay', time: 30, exp: 7, basePts: 15
     }
   };
-  var GAME_ORDER = ['prof', 'lab', 'nanda', 'drug', 'survive'];
+  var GAME_ORDER = ['prof', 'lab', 'nanda', 'drug', 'survive', 'ecg', 'memory', 'triage', 'anatomy', 'relay'];
   var game = null;
   var boss = null;
   var cdTimers = [];
@@ -2733,12 +3203,16 @@
     var pts = getAff(), lv = Math.floor(pts / 5) + 1;
     var best = parseInt(lsGet('np_best_prof') || '0', 10) || 0;
     var bcombo = parseInt(lsGet('np_bestcombo_prof') || '0', 10) || 0;
+    var tokens = getHintTokens();
+    var party = (lv >= 10 && getSeasonalBanner().id === 'birthday');
+    var sprite = party ? pixSvgMulti([{ name: 'prof' }, { name: 'cap_crown' }]) : pixSvg('prof');
     el.innerHTML =
-      '<div class="pp-face">' + pixSvg('prof') + '</div>' +
+      '<div class="pp-face" title="교수님">' + sprite + '</div>' +
       '<div class="pp-main">' +
-        '<div class="pp-title">교수님 호감도 Lv.' + lv + ' <span class="pp-hearts">' + affHearts(pts) + '</span></div>' +
+        '<div class="pp-title">교수님 호감도 Lv.' + lv + ' <span class="pp-hearts">' + affHearts(pts) + '</span>' + (lv >= 7 ? ' <span class="pp-token">💡 힌트 토큰 ' + tokens + '</span>' : '') + '</div>' +
         '<div class="pp-sub">단답형 ' + PROF.length + '문항 · 최고 ' + best + '점 · 최고 콤보 ' + bcombo + ' · 맞히면 ♥ 상승, 틀리면 뿅망치!</div>' +
       '</div>';
+    bindProfTap();
   }
 
   function renderRankPanel() {
@@ -2767,10 +3241,12 @@
     var grid = BADGES.map(function (b) {
       var on = !!map[b.id];
       if (on) got++;
-      return '<div class="badge-item' + (on ? ' on' : '') + '" title="' + esc(b.desc) + '">' +
+      var nm = (b.hidden && !on) ? '???' : b.name;
+      var ds = (b.hidden && !on) ? '숨은 업적' : b.desc;
+      return '<div class="badge-item' + (on ? ' on' : '') + (b.hidden && !on ? ' secret' : '') + '" title="' + esc(ds) + '">' +
         '<span class="badge-icon">' + pixSvg('star', on ? b.col : '#3b3a66') + '</span>' +
-        '<span class="badge-name">' + esc(b.name) + '</span>' +
-        '<span class="badge-desc">' + esc(b.desc) + '</span>' +
+        '<span class="badge-name">' + esc(nm) + '</span>' +
+        '<span class="badge-desc">' + esc(ds) + '</span>' +
       '</div>';
     }).join('');
     el.innerHTML = '<div class="rank-title">뱃지 컬렉션 <span class="badge-count">' + got + ' / ' + BADGES.length + '</span></div>' +
@@ -2780,8 +3256,10 @@
   function renderGameHome() {
     renderBossPanel();
     renderProfPanel();
+    renderQuestPanel();
     renderRankPanel();
     renderBadgePanel();
+    if (typeof paintBgmBtn === 'function') paintBgmBtn();
     var grid = $('gameGrid');
     if (!grid) return;
     grid.innerHTML = GAME_ORDER.map(function (id) {
@@ -2797,11 +3275,17 @@
         var openCnt = listWrongNotes().filter(function (n) { return !n.r; }).length;
         extra = ' · 미해결 오답 ' + openCnt + '개';
       }
+      if (id === 'ecg') extra = ' · 심전도 ' + ((window.NP_ECG || []).length) + '리듬';
+      if (id === 'memory') extra = ' · 약물 짝 ' + ((window.NP_MEMORY_PAIRS || []).length) + '쌍';
+      if (id === 'triage') extra = ' · KTAS ' + ((window.NP_TRIAGE || []).length) + '건';
+      if (id === 'anatomy') extra = ' · 장기 ' + ((window.NP_ANATOMY || []).length) + '개';
+      if (id === 'relay') extra = ' · 계산 ' + ((window.NP_RELAY || []).length) + '문제';
+      var foot = id === 'prof' ? '10문제 · 12→10→8초' : (id === 'relay' ? '하트 3개 · +4초' : (g.time ? g.time + '초 도전' : '하트 3개 생존'));
       return '<button class="game-card" type="button" data-game="' + id + '">' +
         '<span class="g-icon" aria-hidden="true">' + pixSvg(g.icon) + '</span>' +
         '<span class="g-title">' + esc(g.title) + '</span>' +
         '<span class="g-desc">' + esc(g.desc) + '</span>' +
-        '<span class="g-foot"><span>' + (id === 'prof' ? '10문제 · 12→10→8초' : (g.time ? g.time + '초 도전' : '하트 3개 생존')) + esc(extra) + '</span>' +
+        '<span class="g-foot"><span>' + foot + esc(extra) + '</span>' +
         '<span class="g-best">최고 ' + best + '점 · ×' + bc + '</span></span>' +
         '</button>';
     }).join('');
@@ -2918,6 +3402,28 @@
       renderProfShell();
       return;
     }
+    if (type === 'memory') {
+      game.mem = { board: [], selected: null, lock: false, matched: 0, boards: 0, recent: [], moves: 0 };
+      game.memPairs = 0;
+      game.tickId = setInterval(gameTick, 100);
+      renderMemoryShell();
+      return;
+    }
+    if (type === 'anatomy') {
+      game.ana = { target: null, recent: [], correct: 0, locked: false };
+      game.tickId = setInterval(gameTick, 100);
+      renderAnatomyShell();
+      return;
+    }
+    if (type === 'relay') {
+      game.relay = { chain: 0, maxChain: 0, recent: [] };
+      game.lives = 3;
+      game.timeLeft = def.time;
+      game.total = def.time;
+      game.tickId = setInterval(gameTick, 100);
+      renderRelayShell();
+      return;
+    }
     $('gameRunner').innerHTML =
       '<div class="nav-row">' +
         '<button class="pill-btn" id="gameBackBtn" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>게임 목록</button>' +
@@ -2953,6 +3459,11 @@
       }
       if (tl <= 0) profTimeout();
       return;
+    }
+    if (game.type === 'ecg' && !game.answered && game.qLeft != null) {
+      game.qLeft -= 0.1;
+      if ($('ecgQLeft')) $('ecgQLeft').textContent = String(Math.max(0, Math.ceil(game.qLeft)));
+      if (game.qLeft <= 0) ecgTimeout();
     }
     if ($('gTime')) $('gTime').textContent = String(Math.ceil(tl));
     var bar = $('gTimerBar'), wrap = $('gTimer');
@@ -3136,10 +3647,15 @@
       q = makeNandaQuestion();
     } else if (game.type === 'drug') {
       q = makeDrugQuestion();
+    } else if (game.type === 'ecg') {
+      q = makeEcgQuestion();
+    } else if (game.type === 'triage') {
+      q = makeTriageQuestion();
     }
     if (!q) return;
     game.q = q;
     game.answered = false;
+    if (game.type === 'ecg') { game.qLeft = 10; }
     game.recent.push(q.uid);
     if (game.recent.length > 10) game.recent.shift();
     renderGameQuestion();
@@ -3172,8 +3688,11 @@
       var opts = q.o.map(function (txt, i) {
         return '<button class="game-opt" type="button" data-i="' + i + '">' + esc(txt) + '</button>';
       }).join('');
+      var preHtml = '';
+      if (q.ecg) preHtml = '<div class="ecg-wrap">' + ecgWaveSvg(q.ecg) + '<span class="ecg-qleft">⏱ 남은 시간 <b id="ecgQLeft">' + Math.max(0, Math.ceil(game.qLeft != null ? game.qLeft : 10)) + '</b>초</span></div>';
+      if (q.triage) preHtml = '<div class="triage-badge">🚑 응급실 KTAS 분류 — 환자 카드를 보고 등급을 고르라</div>';
       body.innerHTML =
-        '<div class="game-card-q" id="gameQCard">' +
+        '<div class="game-card-q' + (q.ecg ? ' ecg-card' : '') + '" id="gameQCard">' + preHtml +
           '<p class="game-q">' + esc(q.q) + '</p>' +
           (q.clue ? '<div class="game-clue">' + esc(q.clue) + '</div>' : '') +
           '<div class="game-opts">' + opts + '</div>' +
@@ -3206,6 +3725,7 @@
       game.combo++;
       if (game.combo > game.maxCombo) game.maxCombo = game.combo;
       game.correct++;
+      if (typeof comboMilestone === 'function') comboMilestone(game.combo);
       var gain = recordAnswer(q.uid, true, game.def.exp, 2);
       var pts = game.def.basePts + (game.type === 'survive' ? Math.min(game.combo, 10) * 3 : Math.min(game.combo, 10) * 2);
       game.score += pts;
@@ -3256,6 +3776,7 @@
       game.combo++;
       if (game.combo > game.maxCombo) game.maxCombo = game.combo;
       game.correct++;
+      if (typeof comboMilestone === 'function') comboMilestone(game.combo);
       var gain = recordAnswer(q.uid, true, game.def.exp, 2);
       var pts = game.def.basePts + (game.type === 'survive' ? Math.min(game.combo, 10) * 3 : Math.min(game.combo, 10) * 2);
       game.score += pts;
@@ -3292,6 +3813,13 @@
     game.done = true;
     if (game.tickId) { clearInterval(game.tickId); game.tickId = null; }
     if (game.nextTid) { clearTimeout(game.nextTid); game.nextTid = null; }
+    var _gtype = game.type;
+    if (_gtype === 'memory') { var mb = parseInt(lsGet('np_memory_best') || '0', 10) || 0; if ((game.memPairs || 0) > mb) lsSet('np_memory_best', String(game.memPairs || 0)); }
+    if (_gtype === 'anatomy') { var ab = parseInt(lsGet('np_anatomy_best') || '0', 10) || 0; if (((game.ana && game.ana.correct) || 0) > ab) lsSet('np_anatomy_best', String(game.ana.correct)); }
+    if (_gtype === 'relay') { var rb = parseInt(lsGet('np_relay_best') || '0', 10) || 0; if (((game.relay && game.relay.maxChain) || 0) > rb) lsSet('np_relay_best', String(game.relay.maxChain)); }
+    if (_gtype === 'ecg' && game.wrong === 0 && game.correct >= 10) lsSet('np_ecg_perfect', '1');
+    if (game.wrong === 0 && game.correct >= 5 && typeof checkMidnightWorker === 'function') checkMidnightWorker(true);
+    if (typeof questMark === 'function') questMark('win');
     var def = game.def;
     var best = parseInt(lsGet(def.bestKey) || '0', 10) || 0;
     var isNewBest = game.score > best;
@@ -3440,6 +3968,7 @@
           '<input class="prof-input" id="profAnsInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="정답 입력 후 제출" aria-label="답 입력">' +
           '<button class="primary-btn" id="profSubmitBtn" type="button">제출</button>' +
         '</div>' +
+        (getHintTokens() > 0 ? '<div class="prof-token-row"><button class="mini-btn" id="profHintBtn" type="button">💡 힌트 토큰 사용 (' + getHintTokens() + ')</button></div>' : '') +
         '<div id="gameFeedback"></div>' +
       '</div>';
     if ($('gRound')) $('gRound').textContent = String(game.poolPos);
@@ -3447,6 +3976,18 @@
     $('profSubmitBtn').addEventListener('click', submit);
     var inp = $('profAnsInput');
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    if ($('profHintBtn')) $('profHintBtn').addEventListener('click', function () {
+      if (!game || game.done || game.answered) return;
+      var tk = getHintTokens(); if (tk <= 0) return;
+      lsSet('np_hint_tokens', String(tk - 1));
+      var ansTxt = String(q.a || '');
+      var hEl = document.createElement('div');
+      hEl.className = 'prof-hint';
+      hEl.textContent = '💡 첫 글자: 「' + ansTxt.charAt(0) + '」 · 글자 수 ' + ansTxt.replace(/\s/g, '').length;
+      var chalkEl = $('profChalk'); if (chalkEl) chalkEl.appendChild(hEl);
+      $('profHintBtn').disabled = true;
+      SFX.play('select');
+    });
     try { inp.focus(); } catch (e) {}
     updateProfClock();
   }
@@ -3475,6 +4016,7 @@
       game.combo++;
       if (game.combo > game.maxCombo) game.maxCombo = game.combo;
       game.correct++;
+      if (typeof comboMilestone === 'function') comboMilestone(game.combo);
       var gain = recordAnswer(q.uid, true, game.def.exp, 2);
       var mult = game.combo >= 5 ? 2 : 1;
       var pts = (game.def.basePts + Math.min(game.combo, 10) * 2) * mult;
@@ -3809,6 +4351,8 @@
     if ($('bossTimerBar')) $('bossTimerBar').style.width = (boss.total ? Math.round(tl / boss.total * 100) : 0) + '%';
     if ($('bossClock')) $('bossClock').classList.toggle('low', tl <= 15);
     if ($('bossTimerWrap')) $('bossTimerWrap').classList.toggle('low', tl <= 15);
+    var arenaEl = $('bossArena');
+    if (arenaEl) arenaEl.classList.toggle('cracked', boss.hp <= 2);
   }
   function bossTick() {
     if (!boss || boss.done || boss.finishing) return;
@@ -3877,6 +4421,10 @@
     el.classList.remove('hit', 'attack');
     void el.offsetWidth;
     el.classList.add(cls);
+    if (cls === 'hit') {
+      var ar = $('bossArena');
+      if (ar) { ar.classList.remove('crack-flash'); void ar.offsetWidth; ar.classList.add('crack-flash'); setTimeout(function () { ar.classList.remove('crack-flash'); }, 520); }
+    }
     if (REDUCE_MOTION) flashScreen();
     setTimeout(function () { if (el) el.classList.remove(cls); }, 480);
   }
@@ -4005,6 +4553,8 @@
         '<button class="pill-btn" id="bossRetryBtn" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-repeat"></use></svg>연습 한 판 더</button>' +
       '</div>';
     centerConfetti(70);
+    if (typeof fireworksShow === 'function') fireworksShow(6);
+    if (typeof questMark === 'function') questMark('win');
     SFX.play('level');
     $('gameBackBtn').addEventListener('click', exitGameToList);
     $('bossToListBtn').addEventListener('click', exitGameToList);
@@ -4570,8 +5120,7 @@
       }
     });
 
-    // 도트 간호사 진화 안내
-    if ($('nurseRow')) $('nurseRow').addEventListener('click', openNurseSheet);
+    // 도트 간호사 진화 안내 (7연타 이스터에그 포함 — initExpansion 의 bindNurseTap)
     if ($('nurseClose')) $('nurseClose').addEventListener('click', function () { closeSheet($('nurseSheet')); });
     if ($('nurseSheet')) $('nurseSheet').addEventListener('click', function (e) { if (e.target === $('nurseSheet')) closeSheet($('nurseSheet')); });
 
@@ -4639,6 +5188,7 @@
     switchTab(activeTab);
     if (syncRes) setTimeout(function () { showToast('기존 진도 동기화! +' + syncRes.exp + ' EXP · ' + syncRes.count + '문항', 'good'); }, 350);
     setTimeout(function () { checkBadges(); }, syncRes ? 1900 : 400);
+    initExpansion();
   }
 
   function renderGoalOpts() {
@@ -4647,6 +5197,1451 @@
     $('goalOpts').innerHTML = opts.map(function (v) {
       return '<button class="goal-opt' + (v === cur ? ' active' : '') + '" type="button" data-v="' + v + '">' + v + '문항</button>';
     }).join('');
+  }
+
+  /* =====================================================================
+     초대형 확장 팩 (2026-12-28) — 퀘스트 · D-day · 통합검색 · 오늘의 한 문제 ·
+     모의고사 · 학습 통계 · 이스터에그 · 이펙트 · 신규 게임 5종 엔진
+     ===================================================================== */
+  var mockExam = null;
+  var profTapCount = 0, profTapTimer = null;
+  var nurseTapCount = 0, nurseTapTimer = null;
+  var konamiSeq = [], konamiAt = 0;
+
+  /* ---------------- 공통 유틸 ---------------- */
+  function kstHourNow() { return new Date(Date.now() + 9 * 3600 * 1000).getUTCHours(); }
+  function kstMinNow() { return new Date(Date.now() + 9 * 3600 * 1000).getUTCMinutes(); }
+
+  /* ---------------- 이스터에그 기록 ---------------- */
+  var EGG_NAMES = {
+    prof_dance: '춤추는 교수님', nightingale_name: '등불의 주인', night_worker: '야간 근무자',
+    wrong100: '포기란 없다', rainbow: '무지개 모드', nurse_hearts: '간호사의 하트',
+    night_banner: '야간 당직', combo30: '30콤보의 전설', mythic: '신화 수집가'
+  };
+  function getEggMap() { var v = parseJSON(lsGet('np_eggs')); return (v && typeof v === 'object') ? v : {}; }
+  function setEgg(id) { var m = getEggMap(); if (!m[id]) { m[id] = nowISO(); lsSet('np_eggs', JSON.stringify(m)); } }
+  function hasEgg(id) { return !!getEggMap()[id]; }
+
+  /* ---------------- 국시 D-day ---------------- */
+  function getExamDate() { var v = lsGet('np_exam_date'); return (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : ''; }
+  function daysToExam() {
+    var e = getExamDate(); if (!e) return null;
+    var p = e.split('-'); var ex = Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    var t = todayKST().split('-'); var td = Date.UTC(parseInt(t[0], 10), parseInt(t[1], 10) - 1, parseInt(t[2], 10));
+    return Math.round((ex - td) / 86400000);
+  }
+  function paintDday() {
+    var b = $('ddayBtn'); if (!b) return;
+    var d = daysToExam();
+    if (d === null) { b.textContent = '📅 D-day 설정'; b.classList.remove('on'); }
+    else if (d === 0) { b.textContent = '📅 D-DAY'; b.classList.add('on'); }
+    else if (d > 0) { b.textContent = '📅 D-' + d; b.classList.add('on'); }
+    else { b.textContent = '📅 D+' + Math.abs(d); b.classList.remove('on'); }
+  }
+
+  /* ---------------- 설정 시트 (닉네임 · D-day · BGM) ---------------- */
+  function normNick(v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); }
+  function paintNickLamp() {
+    var wrap = $('heroNurseWrap'); if (!wrap) return;
+    var old = wrap.querySelector('#heroLamp');
+    var nk = normNick(lsGet('np_nickname'));
+    if (nk === '나이팅게일' || nk === 'nightingale') {
+      if (!old) {
+        var el = document.createElement('span');
+        el.className = 'hero-lamp';
+        el.id = 'heroLamp';
+        el.setAttribute('aria-hidden', 'true');
+        el.innerHTML = pixSvg('lamp');
+        wrap.appendChild(el);
+      }
+    } else if (old && old.parentNode) {
+      old.parentNode.removeChild(old);
+    }
+  }
+  function applyFontSize() { document.documentElement.setAttribute('data-fontsize', lsGet('np_fontsize') || 'normal'); }
+  function applyTheme() { document.documentElement.setAttribute('data-theme', lsGet('np_theme') || 'dark'); }
+  function paintSettingsButtons() {
+    var fs = lsGet('np_fontsize') || 'normal';
+    var th = lsGet('np_theme') || 'dark';
+    var fchips = document.querySelectorAll('#setFontChips .chip');
+    for (var i = 0; i < fchips.length; i++) fchips[i].classList.toggle('active', fchips[i].getAttribute('data-fs') === fs);
+    var tchips = document.querySelectorAll('#setThemeChips .chip');
+    for (var j = 0; j < tchips.length; j++) tchips[j].classList.toggle('active', tchips[j].getAttribute('data-theme') === th);
+    if ($('setBgmBtn')) { $('setBgmBtn').textContent = '🎵 BGM ' + (BGM.isOn() ? 'ON' : 'OFF'); $('setBgmBtn').classList.toggle('active', BGM.isOn()); }
+    if ($('setSfxBtn')) { $('setSfxBtn').textContent = '♪ 효과음 ' + (SFX.isOn() ? 'ON' : 'OFF'); $('setSfxBtn').classList.toggle('active', SFX.isOn()); }
+    if ($('setGoalOpts')) {
+      var cur = getGoal();
+      $('setGoalOpts').innerHTML = [10, 20, 30, 50].map(function (v) {
+        return '<button class="goal-opt' + (v === cur ? ' active' : '') + '" type="button" data-v="' + v + '">' + v + '문항</button>';
+      }).join('');
+    }
+  }
+  function paintSettings() {
+    if ($('nickInput')) $('nickInput').value = lsGet('np_nickname') || '';
+    if ($('examDateInput')) $('examDateInput').value = getExamDate();
+    paintBgmBtn();
+    paintSettingsButtons();
+  }
+  function collectBackup() {
+    var out = {};
+    try {
+      for (var i = 0; i < LS.length; i++) {
+        var k = LS.key(i);
+        if (k && k.indexOf('np_') === 0) out[k] = LS.getItem(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function exportBackup() {
+    var data = collectBackup();
+    var txt = JSON.stringify(data);
+    if ($('backupArea')) $('backupArea').value = txt;
+    try {
+      var blob = new Blob([txt], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'nursing-note-backup-' + todayKST().replace(/-/g, '') + '.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 500);
+    } catch (e) {}
+    showToast('백업 JSON을 만들었다 (아래 칸 · 다운로드)', 'good');
+  }
+  function importBackup() {
+    var txt = $('backupArea') ? String($('backupArea').value || '').trim() : '';
+    if (!txt) { showToast('복원할 JSON을 붙여넣어라', 'bad'); return; }
+    var obj = parseJSON(txt);
+    if (!obj || typeof obj !== 'object') { showToast('JSON 형식이 아니다', 'bad'); return; }
+    var n = 0;
+    Object.keys(obj).forEach(function (k) {
+      if (k.indexOf('np_') === 0 && typeof obj[k] === 'string') { lsSet(k, obj[k]); n++; }
+    });
+    applyFontSize(); applyTheme(); paintDday(); paintNickLamp(); paintSettings(); updateHeader(false);
+    showToast('백업 복원 완료 · ' + n + '개 항목', 'good');
+  }
+  var resetArmed = false;
+  function handleResetClick() {
+    var btn = $('resetBtn'); if (!btn) return;
+    if (!resetArmed) {
+      resetArmed = true;
+      btn.textContent = '⚠ 한 번 더 누르면 초기화!';
+      btn.classList.add('danger-armed');
+      setTimeout(function () { resetArmed = false; if (btn) { btn.textContent = '⚠ 데이터 초기화'; btn.classList.remove('danger-armed'); } }, 3200);
+      return;
+    }
+    resetArmed = false;
+    var keys = [];
+    try { for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (k && k.indexOf('np_') === 0) keys.push(k); } } catch (e) {}
+    keys.forEach(function (k) { lsDel(k); });
+    showToast('학습 데이터를 초기화했다', 'good');
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, 400);
+  }
+  function openSettingsSheet(focusId) {
+    paintSettings();
+    openSheet($('settingsSheet'));
+    if (focusId === 'dday') { try { $('examDateInput').focus(); } catch (e) {} }
+  }
+
+  /* ---------------- BGM 버튼 ---------------- */
+  function paintBgmBtn() {
+    var b = $('bgmBtn'); if (!b) return;
+    if (!BGM.supported()) { b.textContent = '🎵 BGM 불가'; b.disabled = true; b.classList.add('off'); return; }
+    b.textContent = BGM.isOn() ? '🎵 BGM ON' : '🎵 BGM OFF';
+    b.classList.toggle('off', !BGM.isOn());
+    b.setAttribute('aria-pressed', BGM.isOn() ? 'true' : 'false');
+  }
+
+  /* ---------------- 통합 검색 ---------------- */
+  var searchCat = 'all';
+  var searchQuery = '';
+  function unifiedSearch(q, cat) {
+    var key = String(q || '').trim().toLowerCase();
+    var res = [];
+    if (!key) return res;
+    var filter = cat || 'all';
+    var limit = 8;
+    var c1 = 0;
+    for (var i = 0; i < MT.length && c1 < limit; i++) {
+      var mt = MT[i];
+      if (mt.hay.indexOf(key) >= 0) { res.push({ tab: 'medterms', label: '의학용어', icon: 'icon_lab', title: mt.ko + ' · ' + mt.en, sub: mt.def, q: mt.ko }); c1++; }
+    }
+    var c2 = 0;
+    for (var j = 0; j < DRUGS.length && c2 < limit; j++) {
+      var d = DRUGS[j];
+      if (d.hay.indexOf(key) >= 0) { res.push({ tab: 'pharm', label: '약물', icon: 'icon_drug', title: d.name + ' · ' + d.en, sub: '해독제: ' + d.antidote + ' · ' + d.group, q: d.name }); c2++; }
+    }
+    var c3 = 0;
+    for (var k = 0; k < SKILLS.length && c3 < limit; k++) {
+      var s = SKILLS[k];
+      if (s.hay.indexOf(key) >= 0) { res.push({ tab: 'skills', label: '핵심 술기', icon: 'icon_heart', title: s.title, sub: s.point, q: s.title }); c3++; }
+    }
+    var c4 = 0;
+    for (var m = 0; m < DX.length && c4 < limit; m++) {
+      var x = DX[m];
+      if ((x.ko + ' ' + x.en + ' ' + x.def).toLowerCase().indexOf(key) >= 0) { res.push({ tab: 'nanda', label: 'NANDA', icon: 'icon_nanda', title: x.ko + ' · ' + x.en, sub: x.def, q: x.ko }); c4++; }
+    }
+    var c5 = 0;
+    for (var n = 0; n < LAB_INDEX.length && c5 < limit; n++) {
+      var l = LAB_INDEX[n];
+      if (((l.n || '') + ' ' + (l.en || '') + ' ' + (l.tip || '') + ' ' + (l.hi || '') + ' ' + (l.lo || '')).toLowerCase().indexOf(key) >= 0) {
+        res.push({ tab: 'labs', label: '임상검사', icon: 'icon_lab', title: l.n + (l.en ? ' (' + l.en + ')' : ''), sub: '참고치 ' + labRefText(l), q: l.n }); c5++;
+      }
+    }
+    if (filter && filter !== 'all') res = res.filter(function (r) { return r.label === filter; });
+    return res;
+  }
+  function getRecentSearches() { var v = parseJSON(lsGet('np_recent_search')); return Array.isArray(v) ? v : []; }
+  function pushRecentSearch(q) {
+    q = String(q || '').trim(); if (!q) return;
+    var list = getRecentSearches().filter(function (x) { return x !== q; });
+    list.unshift(q); if (list.length > 5) list = list.slice(0, 5);
+    lsSet('np_recent_search', JSON.stringify(list));
+  }
+  function paintSearchChips() {
+    var c = $('searchCatChips');
+    if (c) {
+      var btns = c.querySelectorAll('.chip');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-sc') === searchCat);
+    }
+    var r = $('searchRecentChips');
+    if (r) {
+      var recent = getRecentSearches();
+      r.innerHTML = recent.length ? ('<span class="recent-label">최근 검색</span>' + recent.map(function (q) {
+        return '<button class="chip" type="button" data-recent="' + esc(q) + '">' + esc(q) + '</button>';
+      }).join('')) : '';
+    }
+  }
+  function runUnifiedSearch(q) {
+    var box = $('searchResults'); if (!box) return;
+    var key = String(q || '').trim();
+    searchQuery = key;
+    paintSearchChips();
+    if (!key) { box.innerHTML = '<div class="empty">의학용어 · 약물 · 술기 · NANDA · 임상검사를 한 번에 검색한다.<br>예: 칼륨, 날록손, 흡인, 낙상, 산소</div>'; return; }
+    var res = unifiedSearch(key, searchCat);
+    if (!res.length) { box.innerHTML = '<div class="empty">검색 결과가 없다.</div>'; return; }
+    var counts = {};
+    res.forEach(function (r) { counts[r.label] = (counts[r.label] || 0) + 1; });
+    var summary = Object.keys(counts).map(function (l) { return l + ' ' + counts[l]; }).join(' · ');
+    box.innerHTML = '<div class="result-count">' + esc(summary) + ' (총 ' + res.length + '건)</div>' + res.map(function (r) {
+      return '<button class="search-item" type="button" data-tab="' + r.tab + '" data-q="' + esc(r.q) + '">' +
+        '<span class="search-badge">' + esc(r.label) + '</span>' +
+        '<span class="search-main"><b>' + esc(r.title) + '</b><small>' + esc(r.sub) + '</small></span>' +
+      '</button>';
+    }).join('');
+  }
+  function gotoSearchResult(tab, q) {
+    pushRecentSearch(searchQuery);
+    closeSheet($('searchSheet'));
+    switchTab(tab);
+    if (tab === 'medterms') {
+      mtSys = 'all'; mtCat = 'all'; mtFavOnly = false; mtQuery = q; mtMode = 'dict';
+      if ($('mtSearch')) $('mtSearch').value = q;
+      renderMtMode(); renderMtSysChips(); renderMtCatChips(); renderMtFavChip(); renderMtList();
+    } else if (tab === 'pharm') {
+      phGroup = 'all'; phQuery = q;
+      if ($('phSearch')) $('phSearch').value = q;
+      renderPhGroupChips(); renderPhArea();
+    } else if (tab === 'skills') {
+      skCat = 'all'; skQuery = q;
+      if ($('skSearch')) $('skSearch').value = q;
+      renderSkCatChips(); renderSkList();
+    } else if (tab === 'nanda') {
+      nandaDomain = 'all'; nandaClass = 'all'; nandaQuery = q;
+      if ($('nandaSearch')) $('nandaSearch').value = q;
+      renderNandaDomainChips(); renderNandaClassChips(); renderNandaList();
+    } else if (tab === 'labs') {
+      labCat = 'all'; labQuery = q;
+      if ($('labSearch')) $('labSearch').value = q;
+      renderLabCats(); renderLabList();
+    }
+  }
+
+  /* ---------------- 오늘의 한 문제 ---------------- */
+  function maybeDailyQuestion() {
+    if (lsGet('np_daily_q_day') === todayKST()) return;
+    if (hiddenStage) { setTimeout(maybeDailyQuestion, 2500); return; }
+    if (document.querySelector('.sheet-backdrop:not(.hidden)')) { setTimeout(maybeDailyQuestion, 2000); return; }
+    openDailyQuestion();
+  }
+  function openDailyQuestion() {
+    lsSet('np_daily_q_day', todayKST());
+    var wrongNotes = listWrongNotes().filter(function (n) { return !n.r; });
+    var weakSubs = [];
+    wrongNotes.forEach(function (n) {
+      var s = wrongNoteSubjects(n);
+      s.forEach(function (x) { if (weakSubs.indexOf(x) < 0) weakSubs.push(x); });
+    });
+    var pool = QUIZ_INDEX.filter(function (e) { return weakSubs.length && weakSubs.indexOf(e.subjId) >= 0; });
+    if (!pool.length) pool = QUIZ_INDEX.filter(function (e) { return !lsGet(e.key); });
+    if (!pool.length) pool = QUIZ_INDEX.slice();
+    var e = pool[Math.floor(Math.random() * pool.length)];
+    var order = orderFor('daily_' + e.uid + '_' + todayKST(), e.item);
+    var body = $('dailyQBody'); if (!body) return;
+    var answered = false, chosen = -1;
+    function paint() {
+      body.innerHTML =
+        '<div class="daily-q-head"><span class="badge badge-cat">' + esc(e.subjName) + ' · ' + esc(e.chapName) + '</span><span class="daily-q-reward">정답 +6 EXP</span></div>' +
+        buildQuestionHTML(e.item, order, answered, chosen, '오늘의 한 문제', '', '닫기');
+      bindQuestionEvents(body, function (i) {
+        if (answered) return;
+        answered = true; chosen = i;
+        var ok = order[i] === e.item.a;
+        lsSet('np_daily_q_day', todayKST());
+        recordAnswer(e.uid, ok, 6, 2);
+        if (ok) {
+          if (getWrongNote(e.uid)) resolveWrongNote(e.uid, true);
+          burstConfetti(window.innerWidth / 2, window.innerHeight * 0.4, 30);
+        } else {
+          lsSet(e.key, 'w');
+          writeWrongForEntry(e, false);
+          profHammer();
+        }
+        paint();
+      }, function () { closeSheet($('dailyQSheet')); });
+    }
+    paint();
+    openSheet($('dailyQSheet'));
+  }
+
+  /* ---------------- 학습 통계 ---------------- */
+  function openStatsSheet() {
+    renderStatsSheet();
+    openSheet($('statsSheet'));
+    var body = $('statsBody');
+    if (body && !body.getAttribute('data-wired')) {
+      body.setAttribute('data-wired', '1');
+      body.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.stat-review-btn') : null;
+        if (!b) return;
+        var sid = b.getAttribute('data-subj');
+        closeSheet($('statsSheet'));
+        switchTab('quiz');
+        if (sid) openQuizSubject(sid);
+      });
+    }
+  }
+  function renderStatsSheet() {
+    var box = $('statsBody'); if (!box) return;
+    var rows = QUIZ.map(function (s) {
+      var st = subjectStats(s);
+      var acc = st.done ? Math.round(st.correct / st.done * 100) : 0;
+      return { s: s, st: st, acc: acc };
+    });
+    var tried = rows.filter(function (r) { return r.st.done > 0; });
+    var weakSorted = (tried.length ? tried : rows).slice().sort(function (a, b) { return a.acc - b.acc || a.st.done - b.st.done; });
+    var log = parseJSON(lsGet('np_daily_log')) || {};
+    var days = weekDates();
+    var maxA = 1;
+    days.forEach(function (d) { var v = log[d] ? log[d].a || 0 : 0; if (v > maxA) maxA = v; });
+    var weekBars = days.map(function (d) {
+      var v = log[d] ? log[d].a || 0 : 0;
+      var h = Math.max(3, Math.round(v / maxA * 100));
+      return '<div class="stat-col"><span class="stat-col-v">' + v + '</span><div class="stat-col-bar"><i style="height:' + h + '%"></i></div><span class="stat-col-d">' + d.slice(5).replace('-', '/') + '</span></div>';
+    }).join('');
+    // 28일 스트릭 히트맵
+    var heat = '';
+    for (var hi = 27; hi >= 0; hi--) {
+      var hd = dateAdd(todayKST(), -hi);
+      var hv = log[hd] ? log[hd].a || 0 : 0;
+      var lv = hv === 0 ? 0 : (hv < 5 ? 1 : (hv < 15 ? 2 : (hv < 30 ? 3 : 4)));
+      heat += '<span class="heat-cell heat-' + lv + '" title="' + hd + ' · ' + hv + '문항"></span>';
+    }
+    var bl = getBossLog();
+    var thisMonth = todayKST().slice(0, 7);
+    var stars = Object.keys(bl).filter(function (k) { return k.indexOf(thisMonth) === 0; }).length;
+    var exp = getExp(), lvNow = levelOf(exp), tierNow = nurseTierFor(lvNow);
+    var owned = getOwned();
+    var gachaPct = Math.round(GACHA_ITEMS.filter(function (it) { return owned.indexOf(it.id) >= 0; }).length / GACHA_ITEMS.length * 100);
+    var qs = quizStats(), cs = caseStats();
+    box.innerHTML =
+      '<div class="stats-top"><div class="stats-kpi"><b>' + (qs.done + cs.done) + '</b><span>푼 문항</span></div>' +
+        '<div class="stats-kpi"><b>' + (getExp()) + '</b><span>누적 EXP</span></div>' +
+        '<div class="stats-kpi"><b>' + (getStreak().n || 0) + '일</b><span>연속학습</span></div>' +
+        '<div class="stats-kpi"><b>' + gachaPct + '%</b><span>가챠 수집률</span></div></div>' +
+      '<div class="stats-meta-row">🧬 진화: <b>Lv.' + lvNow + ' ' + esc(tierNow.name) + '</b> (' + tierNow.idx + '/15단계) · ⭐ 이번 달 보스 별: <b>' + stars + '개</b></div>' +
+      '<div class="stats-section-title">과목별 정답률</div>' +
+      rows.map(function (r) {
+        return '<div class="stat-row"><span class="stat-name">' + esc(r.s.name.replace('간호학', '')) + '</span>' +
+          '<span class="stat-bar"><i style="width:' + r.acc + '%"></i></span>' +
+          '<span class="stat-val">' + (r.st.done ? r.acc + '%' : '–') + ' <small>' + r.st.done + '/' + r.st.total + '</small></span></div>';
+      }).join('') +
+      '<div class="stats-section-title">약한 과목 TOP 3 — 지금 복습</div>' +
+      weakSorted.slice(0, 3).map(function (r) {
+        return '<div class="stat-weak-row"><span><b>' + esc(r.s.name) + '</b> · ' + (r.st.done ? ('정답률 ' + r.acc + '%') : '아직 안 풀었음') + '</span>' +
+          '<button class="mini-btn stat-review-btn" type="button" data-subj="' + r.s.id + '">지금 복습</button></div>';
+      }).join('') +
+      '<div class="stats-section-title">최근 7일 학습량 (푼 문항)</div>' +
+      '<div class="week-bars">' + weekBars + '</div>' +
+      '<div class="stats-section-title">28일 연속학습 히트맵</div>' +
+      '<div class="heat-grid">' + heat + '</div>' +
+      '<div class="stat-foot">푼 문항 수·정답률은 저장된 풀이 기록에서 집계한다. 최근 7일·28일 기록은 업데이트 이후부터 쌓인다.</div>';
+  }
+
+  /* ---------------- 모의고사 (50문항 · 60분 · 즉시 피드백 없음 · 저장/이어하기) ---------------- */
+  var MOCK_PICK = { adult: 14, maternal: 6, child: 6, community: 6, psych: 6, mgmt: 6, fund: 4, law: 2 };
+  var MOCK_MINUTES = 60;
+  var MOCK_SAVE_KEY = 'np_mock_save';
+  function startMockExam() {
+    var saved = parseJSON(lsGet(MOCK_SAVE_KEY));
+    if (saved && Array.isArray(saved.uids) && saved.pos < saved.uids.length && saved.at && (Date.now() - saved.at < 24 * 3600 * 1000)) {
+      var byUid = {};
+      QUIZ_INDEX.forEach(function (e) { byUid[e.uid] = e; });
+      var rq = [];
+      saved.uids.forEach(function (u) { if (byUid[u]) rq.push(byUid[u]); });
+      if (rq.length) {
+        quizSession = null;
+        mockExam = {
+          queue: rq, pos: saved.pos || 0, answered: false, chosen: null,
+          correct: saved.correct || 0, wrong: saved.wrong || 0, wrongEntries: [],
+          perSubj: saved.perSubj || {}, timeLeft: saved.timeLeft != null ? saved.timeLeft : MOCK_MINUTES * 60,
+          total: MOCK_MINUTES * 60, tickId: null, bonusGiven: false
+        };
+        $('quizHome').classList.add('hidden');
+        $('quizChapters').classList.add('hidden');
+        $('quizRunner').classList.remove('hidden');
+        renderMockShell();
+        mockExam.tickId = setInterval(mockTick, 1000);
+        $('panel-quiz').scrollIntoView({ block: 'start' });
+        showToast('저장된 모의고사를 이어서 진행한다', 'good');
+        return;
+      }
+    }
+    quizSession = null;
+    var queue = [];
+    QUIZ.forEach(function (sub) {
+      var n = MOCK_PICK[sub.id] || 0; if (!n) return;
+      var entries = QUIZ_INDEX.filter(function (e) { return e.subjId === sub.id; });
+      shuffleArr(entries).slice(0, n).forEach(function (e) { queue.push(e); });
+    });
+    queue = shuffleArr(queue);
+    mockExam = {
+      queue: queue, pos: 0, answered: false, chosen: null,
+      correct: 0, wrong: 0, wrongEntries: [],
+      perSubj: {}, timeLeft: MOCK_MINUTES * 60, total: MOCK_MINUTES * 60, tickId: null, bonusGiven: false
+    };
+    $('quizHome').classList.add('hidden');
+    $('quizChapters').classList.add('hidden');
+    $('quizRunner').classList.remove('hidden');
+    renderMockShell();
+    mockExam.tickId = setInterval(mockTick, 1000);
+    $('panel-quiz').scrollIntoView({ block: 'start' });
+  }
+  function saveMockExam() {
+    if (!mockExam || !mockExam.tickId) return;
+    lsSet(MOCK_SAVE_KEY, JSON.stringify({
+      at: Date.now(), uids: mockExam.queue.map(function (e) { return e.uid; }),
+      pos: mockExam.pos, correct: mockExam.correct, wrong: mockExam.wrong,
+      perSubj: mockExam.perSubj, timeLeft: mockExam.timeLeft
+    }));
+  }
+  function exitMockExam() {
+    saveMockExam();
+    if (mockExam && mockExam.tickId) { clearInterval(mockExam.tickId); mockExam.tickId = null; }
+    mockExam = null;
+    $('quizRunner').classList.add('hidden');
+    $('quizHome').classList.remove('hidden');
+    renderQuizHome();
+    showToast('모의고사를 저장했다 — 다음에 이어서 풀 수 있다', 'good');
+  }
+  function mockClockText(sec) { var s = Math.max(0, sec); return Math.floor(s / 60) + ':' + pad2(s % 60); }
+  function renderMockShell() {
+    $('quizRunner').innerHTML =
+      '<div class="nav-row">' +
+        '<button class="pill-btn" id="mockExitBtn" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>나가기 (저장)</button>' +
+        '<span class="ctx-tag">국시 모의고사 · ' + mockExam.queue.length + '문항 · ' + MOCK_MINUTES + '분 · 즉시 피드백 없음</span>' +
+      '</div>' +
+      '<div class="mock-top-row"><span class="hud-chip">남은 시간 <b id="mockClock">' + mockClockText(mockExam.timeLeft) + '</b></span>' +
+      '<div class="prog-wrap" style="flex:1;margin:0"><div class="prog"><i id="qProgBar"></i></div><span class="prog-text" id="qProgText"></span></div></div>' +
+      '<div id="quizQArea"></div>';
+    $('mockExitBtn').addEventListener('click', exitMockExam);
+    renderMockQuestion();
+  }
+  function updateMockProgress() {
+    if (!mockExam) return;
+    var m = mockExam;
+    var bar = $('qProgBar'), txt = $('qProgText');
+    if (bar) bar.style.width = (m.queue.length ? Math.round(m.pos / m.queue.length * 100) : 0) + '%';
+    if (txt) txt.textContent = Math.min(m.pos + 1, m.queue.length) + ' / ' + m.queue.length;
+    if ($('mockClock')) $('mockClock').textContent = mockClockText(m.timeLeft);
+  }
+  function mockTick() {
+    if (!mockExam) return;
+    mockExam.timeLeft--;
+    if ($('mockClock')) $('mockClock').textContent = mockClockText(mockExam.timeLeft);
+    if (mockExam.timeLeft % 10 === 0) saveMockExam();
+    if (mockExam.timeLeft <= 0) {
+      if (mockExam.tickId) { clearInterval(mockExam.tickId); mockExam.tickId = null; }
+      renderMockSummary($('quizQArea'));
+    }
+  }
+  function renderMockQuestion() {
+    var m = mockExam; if (!m) return;
+    var area = $('quizQArea'); if (!area) return;
+    updateMockProgress();
+    if (m.pos >= m.queue.length) { if (m.tickId) { clearInterval(m.tickId); m.tickId = null; } renderMockSummary(area); return; }
+    var e = m.queue[m.pos];
+    var order = orderFor('mock_' + e.uid, e.item);
+    area.innerHTML = buildQuestionHTML(e.item, order, false, -1, esc(e.subjName) + ' · ' + esc(e.chapName) + ' · ' + (m.pos + 1) + ' / ' + m.queue.length, '', '');
+    bindQuestionEvents(area, function (i) {
+      if (m.answered) return;
+      m.answered = true;
+      var ok = order[i] === e.item.a;
+      if (!m.perSubj[e.subjId]) m.perSubj[e.subjId] = { c: 0, n: 0 };
+      m.perSubj[e.subjId].n++;
+      if (ok) { m.correct++; if (getWrongNote(e.uid)) resolveWrongNote(e.uid, true); }
+      else { m.wrong++; m.wrongEntries.push(e); writeWrongForEntry(e, true); }
+      recordAnswer(e.uid, ok, 10, 3);
+      var btns = area.querySelectorAll('.opt');
+      for (var k = 0; k < btns.length; k++) { btns[k].disabled = true; if (k === i) btns[k].classList.add('sel'); }
+      m.pos++; m.answered = false; m.chosen = null;
+      saveMockExam();
+      setTimeout(function () { if (mockExam) renderMockQuestion(); }, 170);
+    }, function () {});
+  }
+  function renderMockSummary(area) {
+    if (!mockExam || !area) return;
+    var m = mockExam;
+    var total = m.correct + m.wrong;
+    var pct = total ? Math.round(m.correct / total * 100) : 0;
+    var bonus = 0;
+    if (pct >= 80 && !m.bonusGiven) {
+      m.bonusGiven = true; bonus = 30;
+      lsSet('np_exp', String(getExp() + bonus));
+      updateHeader(false);
+      SFX.play('level');
+      centerConfetti(60);
+    }
+    lsDel(MOCK_SAVE_KEY);
+    var subs = QUIZ.filter(function (sub) { return m.perSubj[sub.id]; }).map(function (sub) {
+      var p = m.perSubj[sub.id]; var acc = p.n ? Math.round(p.c / p.n * 100) : 0;
+      return { id: sub.id, name: sub.name, acc: acc, c: p.c, n: p.n };
+    });
+    var weakList = subs.slice().sort(function (a, b) { return a.acc - b.acc; }).slice(0, 3);
+    area.innerHTML =
+      '<div class="score-box">' +
+        '<div class="score-label">국시 모의고사 결과</div>' +
+        '<div class="score-num">' + m.correct + ' / ' + total + ' 정답 · ' + pct + '%</div>' +
+        '<div class="score-sub">' + (bonus ? '80% 이상 달성! 보너스 +' + bonus + ' EXP · ' : '') + '틀린 문항 ' + m.wrong + '개는 오답 도감에 자동 수집되었다.' + '</div>' +
+      '</div>' +
+      '<div class="stats-section-title">과목별 정답률</div>' +
+      '<div class="mock-sub-list">' + subs.map(function (s) {
+        return '<div class="stat-row"><span class="stat-name">' + esc(s.name.replace('간호학', '')) + '</span><span class="stat-bar"><i style="width:' + s.acc + '%"></i></span><span class="stat-val">' + s.acc + '% <small>' + s.c + '/' + s.n + '</small></span></div>';
+      }).join('') + '</div>' +
+      (weakList.length ? '<div class="stat-weak">💡 약한 과목 추천: ' + weakList.map(function (s) { return esc(s.name.replace('간호학', '')) + ' ' + s.acc + '%'; }).join(' · ') + ' — 이 과목부터 복습하자!</div>' : '') +
+      '<div class="next-row">' +
+        '<button class="primary-btn" id="mockRetryBtn" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-repeat"></use></svg>새 모의고사</button>' +
+        '<button class="pill-btn" id="mockHomeBtn" type="button">퀴즈 홈으로</button>' +
+      '</div>';
+    $('mockRetryBtn').addEventListener('click', function () { if (mockExam && mockExam.tickId) clearInterval(mockExam.tickId); mockExam = null; startMockExam(); });
+    $('mockHomeBtn').addEventListener('click', function () { mockExam = null; $('quizRunner').classList.add('hidden'); $('quizHome').classList.remove('hidden'); renderQuizHome(); });
+  }
+
+  /* ---------------- 일일·주간 퀘스트 ---------------- */
+  var DAILY_QUESTS = [
+    { id: 'q20', name: '오늘 20문항 풀기', target: 20, reward: { exp: 10 }, prog: function () { return Math.min(20, getToday().keys.length); } },
+    { id: 'win', name: '보스 격파 또는 게임 1판 완료', target: 1, reward: { coin: 1 }, prog: function () { return getQuestObj().win ? 1 : 0; } },
+    { id: 'wn', name: '오답 몬스터 5개 복습(해결)', target: 5, reward: { exp: 10 }, prog: function () { return Math.min(5, getQuestObj().wnIds.length); } },
+    { id: 'flash', name: '암기카드 세트 1회 열기', target: 1, reward: { exp: 5 }, prog: function () { return getQuestObj().flash ? 1 : 0; } },
+    { id: 'perfect', name: '과목 퀴즈 한 세션 만점', target: 1, reward: { coin: 1 }, prog: function () { return getQuestObj().perfect ? 1 : 0; } }
+  ];
+  function getQuestObj() {
+    var v = parseJSON(lsGet('np_quest_' + todayKST()));
+    if (!v || typeof v !== 'object') v = {};
+    if (!v.claimed) v.claimed = {};
+    if (!Array.isArray(v.wnIds)) v.wnIds = [];
+    return v;
+  }
+  function saveQuestObj(q) { lsSet('np_quest_' + todayKST(), JSON.stringify(q)); }
+  function questMark(kind, val) {
+    var q = getQuestObj();
+    if (kind === 'win') q.win = true;
+    else if (kind === 'flash') q.flash = true;
+    else if (kind === 'perfect') q.perfect = true;
+    else if (kind === 'wn' && val && q.wnIds.indexOf(val) < 0) q.wnIds.push(val);
+    saveQuestObj(q);
+    if ($('questPanel')) renderQuestPanel();
+  }
+  function isoWeekKey(dstr) {
+    var p = (dstr || todayKST()).split('-');
+    var d = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)));
+    var day = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - day);
+    var y = d.getUTCFullYear();
+    var start = Date.UTC(y, 0, 1);
+    var wk = Math.ceil((((d - start) / 86400000) + 1) / 7);
+    return y + '-W' + (wk < 10 ? '0' : '') + wk;
+  }
+  function weekDates() { var out = []; for (var i = 6; i >= 0; i--) out.push(dateAdd(todayKST(), -i)); return out; }
+  function weeklyProgress() {
+    var log = parseJSON(lsGet('np_daily_log')) || {};
+    var days = weekDates(), qs = 0;
+    days.forEach(function (d) { if (log[d]) qs += log[d].a || 0; });
+    var bl = getBossLog(), bc = 0;
+    days.forEach(function (d) { if (bl[d]) bc++; });
+    var streak = getStreak().n || 0;
+    var wk = isoWeekKey();
+    var claimed = lsGet('np_weekly_claim') === wk;
+    return { week: wk, qs: qs, boss: bc, streak: streak, claimed: claimed, canClaim: qs >= 100 && bc >= 3 && streak >= 7 };
+  }
+  function grantReward(rw) {
+    if (!rw) return;
+    if (rw.exp) { lsSet('np_exp', String(getExp() + rw.exp)); }
+    if (rw.coin) { setCoins(getCoins() + rw.coin); }
+    updateHeader(false);
+  }
+  function renderQuestPanel() {
+    var el = $('questPanel'); if (!el) return;
+    var q = getQuestObj();
+    var wp = weeklyProgress();
+    var rows = DAILY_QUESTS.map(function (d) {
+      var pr = Math.min(d.target, d.prog ? d.prog() : 0);
+      var done = pr >= d.target;
+      var claimed = !!q.claimed[d.id];
+      var rw = d.reward.exp ? ('+ ' + d.reward.exp + ' EXP') : ('+ ' + d.reward.coin + ' 🪙');
+      return '<div class="quest-item' + (claimed ? ' done' : '') + '">' +
+        '<div class="qmain"><b>' + esc(d.name) + '</b><span class="qprog">' + pr + ' / ' + d.target + ' · 보상 ' + rw + '</span></div>' +
+        (claimed ? '<span class="quest-claimed">완료</span>' :
+          '<button class="mini-btn quest-claim" type="button" data-q="' + d.id + '"' + (done ? '' : ' disabled') + '>' + (done ? '받기' : '진행 중') + '</button>') +
+      '</div>';
+    }).join('');
+    el.innerHTML =
+      '<div class="quest-head"><b>🗒️ 오늘의 퀘스트</b><span>' + todayKST().slice(5).replace('-', '/') + ' · 매일 초기화</span></div>' +
+      rows +
+      '<div class="quest-week">' +
+        '<div class="qmain"><b>주간 퀘스트 · 주간 리포트</b><span class="qprog">문항 ' + wp.qs + '/100 · 보스 ' + wp.boss + '/3 · 연속학습 ' + wp.streak + '/7일 · 보상 +3 🪙</span></div>' +
+        (wp.claimed ? '<span class="quest-claimed">완료</span>' : '<button class="mini-btn quest-claim" id="weeklyClaimBtn" type="button"' + (wp.canClaim ? '' : ' disabled') + '>' + (wp.canClaim ? '받기' : '진행 중') + '</button>') +
+      '</div>';
+    var btns = el.querySelectorAll('.quest-claim[data-q]');
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) {
+        b.addEventListener('click', function () {
+          var id = b.getAttribute('data-q'); var def = null;
+          DAILY_QUESTS.forEach(function (d) { if (d.id === id) def = d; });
+          if (!def) return;
+          var pr = Math.min(def.target, def.prog ? def.prog() : 0);
+          var qq = getQuestObj();
+          if (pr < def.target || qq.claimed[id]) return;
+          qq.claimed[id] = true; saveQuestObj(qq);
+          grantReward(def.reward);
+          SFX.play(def.reward.coin ? 'coin' : 'badge');
+          showToast('퀘스트 완료! ' + (def.reward.coin ? ('코인 +' + def.reward.coin) : ('EXP +' + def.reward.exp)), 'good');
+          renderQuestPanel();
+        });
+      })(btns[i]);
+    }
+    var wb = $('weeklyClaimBtn');
+    if (wb) wb.addEventListener('click', function () {
+      var w = weeklyProgress();
+      if (!w.canClaim || w.claimed) return;
+      lsSet('np_weekly_claim', w.week);
+      setCoins(getCoins() + 3);
+      updateHeader(false);
+      SFX.play('coin');
+      showToast('주간 리포트 보상! 🪙 코인 +3', 'good');
+      renderQuestPanel();
+    });
+  }
+
+  /* ---------------- 이펙트: 콤보·레벨업·보스·가챠 ---------------- */
+  function edgeGlow(level) {
+    if (REDUCE_MOTION) return;
+    var el = document.createElement('div');
+    el.className = 'fx-edge level-' + level;
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1500);
+  }
+  function comboMilestone(combo) {
+    if (combo !== 10 && combo !== 20 && combo !== 30) return;
+    edgeGlow(combo >= 30 ? 3 : (combo >= 20 ? 2 : 1));
+    SFX.play('milestone');
+    if (combo === 30) {
+      flashScreen();
+      fireworksShow(5);
+      showToast('🌈 30콤보! 무지개 화력 발동!', 'good');
+      setEgg('combo30');
+    } else {
+      comboPop(combo + ' COMBO!! ' + (combo === 20 ? '불꽃 집중!' : '콤보 글로우!'));
+    }
+  }
+  function fireworksShow(times) {
+    if (REDUCE_MOTION) return;
+    var n = times || 4;
+    for (var i = 0; i < n; i++) {
+      (function (k) {
+        setTimeout(function () {
+          var x = window.innerWidth * (0.12 + 0.76 * Math.random());
+          var y = window.innerHeight * (0.12 + 0.45 * Math.random());
+          burstConfetti(x, y, 36);
+        }, k * 230);
+      })(i);
+    }
+  }
+  function mythicShow() {
+    var el = document.createElement('div');
+    el.className = 'mythic-fx';
+    el.innerHTML = '<div class="mythic-text">MYTHIC</div><div class="mythic-sub">신화 등급 등장!!</div>';
+    document.body.appendChild(el);
+    flashScreen();
+    fireworksShow(8);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2400);
+  }
+  function showProfSigh() {
+    var layer = document.createElement('div');
+    layer.className = 'sigh-layer';
+    layer.innerHTML =
+      '<div class="sigh-stage"><div class="sigh-prof">' + pixSvg('prof') + '</div>' +
+      '<div class="sigh-bubble">“포기란 없다… 다음엔 맞혀 보거라.”</div>' +
+      '<div class="sigh-sub">숨은 업적 · 누적 오답 100 · 위로 코인 +1</div></div>';
+    document.body.appendChild(layer);
+    SFX.play('sigh');
+    setTimeout(function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 2200);
+  }
+
+  /* ---------------- 이스터에그 ---------------- */
+  function triggerProfDance() {
+    var face = document.querySelector('#profPanel .pp-face');
+    if (face) { face.classList.add('dance'); setTimeout(function () { face.classList.remove('dance'); }, 1900); }
+    SFX.play('dance');
+    centerConfetti(44);
+    showToast('♪ 교수님이 8비트 댄스를 춘다!', 'good');
+    setEgg('prof_dance');
+    if (lsGet('np_egg_prof_day') !== todayKST()) {
+      lsSet('np_egg_prof_day', todayKST());
+      setCoins(getCoins() + 1);
+      updateHeader(false);
+      setTimeout(function () { showToast('🪙 오늘의 첫 댄스 보상 +1', 'good'); SFX.play('coin'); }, 700);
+    }
+  }
+  function bindProfTap() {
+    var face = document.querySelector('#profPanel .pp-face');
+    if (!face) return;
+    face.style.cursor = 'pointer';
+    face.addEventListener('click', function () {
+      profTapCount++;
+      if (profTapTimer) clearTimeout(profTapTimer);
+      profTapTimer = setTimeout(function () { profTapCount = 0; }, 2600);
+      if (profTapCount >= 10) {
+        profTapCount = 0;
+        if (profTapTimer) { clearTimeout(profTapTimer); profTapTimer = null; }
+        triggerProfDance();
+      }
+    });
+  }
+  function triggerNurseHearts() {
+    var el = document.createElement('div');
+    el.className = 'heart-burst';
+    var h = '';
+    for (var i = 0; i < 12; i++) h += '<span class="heart-p" style="--i:' + i + '">♥</span>';
+    el.innerHTML = h;
+    document.body.appendChild(el);
+    SFX.play('heartBig');
+    showToast('간호사: “여기까지가 내 매력이다냥! ♥”', 'good');
+    setEgg('nurse_hearts');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1500);
+  }
+  function bindNurseTap() {
+    var row = $('nurseRow'); if (!row) return;
+    row.addEventListener('click', function () {
+      nurseTapCount++;
+      if (nurseTapTimer) clearTimeout(nurseTapTimer);
+      if (nurseTapCount >= 7) {
+        nurseTapCount = 0; nurseTapTimer = null;
+        triggerNurseHearts();
+        return;
+      }
+      nurseTapTimer = setTimeout(function () { nurseTapCount = 0; openNurseSheet(); }, 330);
+    });
+  }
+  function triggerRainbowMode() {
+    document.body.classList.add('rainbow-mode');
+    lsSet('np_rainbow_until', String(Date.now() + 60000));
+    setTimeout(function () { document.body.classList.remove('rainbow-mode'); }, 60000);
+    SFX.play('rainbow');
+    centerConfetti(80);
+    showToast('🌈 레인보우 모드 1분!', 'good');
+    setEgg('rainbow');
+  }
+  function maybeRestoreRainbow() {
+    var until = parseInt(lsGet('np_rainbow_until') || '0', 10) || 0;
+    if (until > Date.now()) {
+      document.body.classList.add('rainbow-mode');
+      setTimeout(function () { document.body.classList.remove('rainbow-mode'); }, until - Date.now());
+    }
+  }
+  function bindKonami() {
+    var cards = document.querySelectorAll('#nurseTierList .tier-card');
+    var seq = [5, 4, 3, 2, 1];
+    for (var i = 0; i < cards.length; i++) {
+      (function (card) {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', function () {
+          var tier = parseInt(card.getAttribute('data-tier'), 10);
+          var now = Date.now();
+          if (now - konamiAt > 6000) konamiSeq = [];
+          konamiAt = now;
+          if (tier === seq[konamiSeq.length]) konamiSeq.push(tier);
+          else konamiSeq = (tier === 5) ? [5] : [];
+          if (konamiSeq.length === 5) {
+            konamiSeq = [];
+            triggerRainbowMode();
+          }
+        });
+      })(cards[i]);
+    }
+  }
+  function showNightBanner() {
+    var h = kstHourNow();
+    if (!(h >= 0 && h < 5)) return;
+    if (lsGet('np_night_banner_day') === todayKST()) return;
+    lsSet('np_night_banner_day', todayKST());
+    setEgg('night_banner');
+    document.body.classList.add('night-shift');
+    var wrap = document.querySelector('.wrap');
+    if (wrap && !$('nightBanner')) {
+      var el = document.createElement('div');
+      el.className = 'night-banner';
+      el.id = 'nightBanner';
+      el.innerHTML = '🌙 <b>야간 당직 모드</b> — 새벽 공부엔 커피 한 잔 ☕ · 오늘도 수고한다냥';
+      wrap.insertBefore(el, wrap.firstChild);
+    }
+  }
+  function checkMidnightWorker(perfect) {
+    if (!perfect || hasEgg('night_worker')) return;
+    var h = kstHourNow(), m = kstMinNow();
+    if (h === 0 && m <= 5) {
+      setEgg('night_worker');
+      showToast('🌙 숨은 업적 달성: 야간 근무자', 'good');
+      SFX.play('badge');
+      centerConfetti(60);
+      checkBadges();
+    }
+  }
+  function totalWrongCount() {
+    var n = listWrongNotes(), sum = 0;
+    for (var i = 0; i < n.length; i++) sum += (n[i].n || 1);
+    return sum;
+  }
+  function checkWrongEgg() {
+    if (hasEgg('wrong100')) return;
+    if (totalWrongCount() >= 100) {
+      setEgg('wrong100');
+      setCoins(getCoins() + 1);
+      updateHeader(false);
+      setTimeout(showProfSigh, 450);
+    }
+  }
+
+  /* ---------------- 신규 게임 1: 심전도 응급 판독 ---------------- */
+  function ecgPts(kind) {
+    var pts = [], base = 38;
+    function p(x, y) { pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]); }
+    function beat(x, amp, st) {
+      st = st || 0;
+      p(x, base); p(x + 4, base); p(x + 8, base - 4); p(x + 12, base);
+      p(x + 14, base); p(x + 15, base + 3); p(x + 17, base - amp); p(x + 19, base + 4);
+      p(x + 20, base + st * 2); p(x + 24, base + st * 2);
+      p(x + 27, base - 5 - st); p(x + 30, base); p(x + 34, base);
+    }
+    function line(x1, y1, x2, y2) { p(x1, y1); p(x2, y2); }
+    var i, x;
+    if (kind === 'nsr') { p(0, base); beat(18, 18); beat(90, 18); beat(162, 18); p(220, base); }
+    else if (kind === 'brady') { p(0, base); beat(34, 18); beat(128, 18); p(220, base); }
+    else if (kind === 'svt') { p(0, base); for (i = 0; i < 6; i++) { x = 10 + i * 34; p(x, base); p(x + 4, base + 2); p(x + 7, base - 16); p(x + 10, base + 5); p(x + 14, base); p(x + 20, base - 3); p(x + 24, base); } p(220, base); }
+    else if (kind === 'afib') {
+      p(0, base);
+      for (x = 2; x < 220; x += 6) p(x, base + ((x % 18 < 6) ? -2 : (x % 18 < 12 ? 0 : 2)));
+      [24, 60, 100, 128, 176, 202].forEach(function (qx, idx) { p(qx, base); p(qx + 2, base + 3); p(qx + 5, base - 17); p(qx + 8, base + 4); p(qx + 11, base); });
+      p(220, base);
+    }
+    else if (kind === 'vt') { p(0, base); for (x = 4; x <= 216; x += 3) p(x, base + Math.sin((x - 4) / 16) * 20); }
+    else if (kind === 'vf') {
+      var vf = [38, 24, 46, 18, 50, 28, 40, 12, 44, 30, 52, 20, 36, 16, 48, 26, 40, 10, 46, 32, 38, 22, 50, 28, 42, 14, 48, 30, 38, 20, 44, 26, 40, 18, 50, 28, 42, 22, 46, 30];
+      p(0, base); vf.forEach(function (y, idx) { p(6 + idx * 5.4, y); }); p(220, base);
+    }
+    else if (kind === 'asystole') { p(0, base); p(40, base); p(44, base + 1); p(48, base); p(100, base); p(103, base - 1); p(106, base); p(220, base); }
+    else if (kind === 'stemi' || kind === 'stemi_inf') { p(0, base); beat(18, 18, 6); beat(90, 18, 6); beat(162, 18, 6); p(220, base); }
+    else if (kind === 'flutter') {
+      p(0, base);
+      for (x = 0; x < 220; x += 10) { p(x + 2, base - 6); p(x + 7, base + 2); p(x + 10, base); }
+      [30, 80, 130, 180].forEach(function (qx) { p(qx, base); p(qx + 2, base + 3); p(qx + 5, base - 16); p(qx + 8, base + 4); p(qx + 11, base); });
+      p(220, base);
+    }
+    else if (kind === 'hyperk') {
+      p(0, base); beat(18, 20); p(52, base);
+      [18, 90, 162].forEach(function (bx) {
+        p(bx + 20, base); p(bx + 26, base - 26); p(bx + 30, base); // tall peaked T
+      });
+      p(220, base);
+    }
+    else if (kind === 'longqt') {
+      p(0, base); beat(14, 18); p(52, base); p(60, base - 5); p(66, base); p(70, base);
+      beat(96, 18); p(134, base); p(142, base - 5); p(148, base); p(152, base);
+      beat(178, 18); p(220, base);
+    }
+    else if (kind === 'mobitz1') {
+      p(0, base);
+      p(16, base); p(20, base - 4); p(24, base); p(28, base); p(30, base + 3); p(32, base - 17); p(34, base + 4); p(38, base); // P + QRS (PR short)
+      p(56, base); p(60, base - 4); p(64, base); p(70, base); p(72, base + 3); p(74, base - 17); p(76, base + 4); p(82, base); // longer PR
+      p(104, base); p(108, base - 4); p(112, base); p(116, base); // P without QRS (dropped)
+      p(140, base); p(144, base - 4); p(148, base); p(152, base); p(154, base + 3); p(156, base - 17); p(158, base + 4); p(162, base);
+      p(184, base); p(188, base - 4); p(192, base); p(198, base); p(200, base + 3); p(202, base - 17); p(204, base + 4); p(210, base);
+      p(220, base);
+    }
+    else if (kind === 'torsades') {
+      p(0, base);
+      for (x = 2; x <= 218; x += 2.5) {
+        var env = Math.sin((x / 220) * Math.PI);
+        p(x, base + Math.sin(x / 5.2) * (4 + env * 22));
+      }
+      p(220, base);
+    }
+    else if (kind === 'chb') {
+      p(0, base);
+      for (x = 8; x < 220; x += 24) { p(x, base); p(x + 4, base - 4); p(x + 8, base); }
+      [36, 140].forEach(function (qx) { p(qx, base); p(qx + 3, base + 4); p(qx + 7, base - 18); p(qx + 12, base + 6); p(qx + 16, base); });
+      p(220, base);
+    }
+    else if (kind === 'hypok') {
+      p(0, base); beat(18, 18); p(56, base); p(62, base - 3); p(68, base); // U wave
+      beat(90, 18); p(128, base); p(134, base - 3); p(140, base);
+      beat(162, 18); p(200, base); p(206, base - 3); p(212, base);
+      p(220, base);
+    }
+    else { p(0, base); beat(18, 18); beat(90, 18); beat(162, 18); p(220, base); }
+    return pts;
+  }
+  var ECG_SVG_CACHE = {};
+  function ecgWaveSvg(kind) {
+    if (ECG_SVG_CACHE[kind]) return ECG_SVG_CACHE[kind];
+    var pts = ecgPts(kind);
+    var poly = pts.map(function (q) { return q[0] + ',' + q[1]; }).join(' ');
+    var grid = '';
+    for (var gx = 10; gx < 220; gx += 20) grid += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="70" stroke="#123a2e" stroke-width="0.6"/>';
+    for (var gy = 10; gy < 70; gy += 20) grid += '<line x1="0" y1="' + gy + '" x2="220" y2="' + gy + '" stroke="#123a2e" stroke-width="0.6"/>';
+    var svg = '<svg class="ecg-svg" viewBox="0 0 220 70" role="img" aria-label="도트 심전도 파형">' +
+      '<rect x="0" y="0" width="220" height="70" fill="#06170f"/>' + grid +
+      '<polyline fill="none" stroke="#5cf28f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="' + poly + '"/>' +
+      '</svg>';
+    ECG_SVG_CACHE[kind] = svg;
+    return svg;
+  }
+  function makeEcgQuestion() {
+    var pool = window.NP_ECG || [];
+    var recent = game.recent;
+    var item = pickRecent(pool, recent);
+    var o = shuffleArr(item.o.slice());
+    return {
+      uid: 'ecg_' + item.id, src: 'ecg', subj: '심전도 응급 판독', chap: 'ECG',
+      q: item.q, o: o, a: o.indexOf(item.o[item.a]), e: item.e, pt: item.pt,
+      ecg: item.wave, ecgName: item.name
+    };
+  }
+  function ecgTimeout() {
+    if (!game || game.done || game.answered || game.type !== 'ecg') return;
+    var q = game.q;
+    game.answered = true;
+    game.combo = 0;
+    game.wrong++;
+    writeWrongNote({ uid: q.uid, src: q.src, q: q.q, o: q.o, a: q.a, e: q.e, pt: q.pt, subj: q.subj, chap: 'ECG' }, false);
+    updateGameHud(false);
+    profHammer();
+    var btns = document.querySelectorAll('#gameBody .game-opt');
+    for (var k = 0; k < btns.length; k++) {
+      if (parseInt(btns[k].getAttribute('data-i'), 10) === q.a) btns[k].classList.add('correct');
+      btns[k].disabled = true;
+    }
+    var fb = $('gameFeedback');
+    if (fb) fb.innerHTML = '<div class="game-feedback bad">시간 초과! 정답은 ' + CIRCLED[q.a] + ' ' + esc(q.o[q.a]) + '<span class="sol">' + esc(q.e) + '</span></div>';
+    game.nextTid = setTimeout(function () { if (game && !game.done) nextGameQuestion(); }, 1200);
+  }
+
+  /* ---------------- 신규 게임 2: 약물 짝 맞추기 메모리 ---------------- */
+  function renderMemoryShell() {
+    $('gameRunner').innerHTML =
+      '<div class="nav-row">' +
+        '<button class="pill-btn" id="gameBackBtn" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>게임 목록</button>' +
+        '<span class="ctx-tag">약물 짝 맞추기 메모리</span>' +
+      '</div>' +
+      '<div class="game-hud">' +
+        '<span class="hud-chip score">점수 <b id="gScore">0</b></span>' +
+        '<span class="hud-chip combo" id="gComboChip">콤보 <b id="gCombo">0</b></span>' +
+        '<span class="hud-chip" id="gMemPairs">짝 <b id="gMemPairsN">0</b></span>' +
+        '<span class="hud-chip" id="gTimeChip">남은 시간 <b id="gTime">60</b>초</span>' +
+      '</div>' +
+      '<div class="game-timer" id="gTimer"><i id="gTimerBar"></i></div>' +
+      '<div id="gameBody"></div>';
+    $('gameBackBtn').addEventListener('click', exitGameToList);
+    updateGameHud(false);
+    nextMemoryBoard();
+  }
+  function nextMemoryBoard() {
+    if (!game || game.done) return;
+    var pairs = window.NP_MEMORY_PAIRS || [];
+    var recent = game.mem.recent || [];
+    var avail = pairs.filter(function (p, i) { return recent.indexOf('' + i) < 0; });
+    if (avail.length < 4) { avail = pairs.slice(); game.mem.recent = []; }
+    var chosen = shuffleArr(avail).slice(0, 4);
+    chosen.forEach(function (c) { game.mem.recent.push('' + pairs.indexOf(c)); });
+    if (game.mem.recent.length > 8) game.mem.recent = game.mem.recent.slice(-8);
+    var cards = [];
+    chosen.forEach(function (p, pi) {
+      cards.push({ p: pi, side: 'a', text: p.a, note: p.note, pair: p });
+      cards.push({ p: pi, side: 'b', text: p.b, note: p.note, pair: p });
+    });
+    game.mem.board = shuffleArr(cards);
+    game.mem.selected = null;
+    game.mem.lock = false;
+    game.mem.matched = 0;
+    var body = $('gameBody');
+    if (!body) return;
+    body.innerHTML = '<div class="memory-hint">카드 두 장을 뒤집어 <b>약물 ↔ 해독제·길항제</b> 짝을 맞혀라! (짝을 모두 맞히면 새 보드)</div>' +
+      '<div class="memory-grid">' + game.mem.board.map(function (c, i) {
+        return '<button class="mem-card" type="button" data-i="' + i + '"><span class="mem-back">?</span><span class="mem-face">' + esc(c.text) + '</span></button>';
+      }).join('') + '</div>';
+    var btns = body.querySelectorAll('.mem-card');
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) { b.addEventListener('click', function () { memoryClick(parseInt(b.getAttribute('data-i'), 10)); }); })(btns[i]);
+    }
+  }
+  function memoryClick(i) {
+    if (!game || game.done || !game.mem || game.mem.lock) return;
+    var m = game.mem;
+    var card = m.board[i];
+    var el = document.querySelector('.mem-card[data-i="' + i + '"]');
+    if (!el || el.classList.contains('matched') || el.classList.contains('open')) return;
+    el.classList.add('open');
+    if (m.selected === null) { m.selected = i; SFX.play('select'); return; }
+    var j = m.selected;
+    m.selected = null;
+    var c1 = m.board[j], c2 = card;
+    m.moves = (m.moves || 0) + 1;
+    if (c1.p === c2.p && c1.side !== c2.side) {
+      var el1 = document.querySelector('.mem-card[data-i="' + j + '"]');
+      if (el1) el1.classList.add('matched');
+      el.classList.add('matched');
+      m.matched++;
+      game.combo++;
+      if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+      game.correct++;
+      var pts = 20 + Math.min(game.combo, 10) * 3;
+      game.score += pts;
+      var gain = recordAnswer('mem_' + c1.pair.a + '_' + c1.pair.b, true, game.def.exp, 2);
+      SFX.play('correct');
+      comboPop((game.combo >= 2 ? game.combo + ' COMBO! ' : '') + '+' + pts + '점 · ' + c1.pair.a + ' ↔ ' + c1.pair.b);
+      comboMilestone(game.combo);
+      if ($('gMemPairsN')) $('gMemPairsN').textContent = String((game.memPairs || 0) + 1);
+      game.memPairs = (game.memPairs || 0) + 1;
+      updateGameHud(true);
+      if (m.matched >= 4) {
+        game.score += 40;
+        game.mem.boards = (game.mem.boards || 0) + 1;
+        showToast('보드 클리어! +40점', 'good');
+        SFX.play('start');
+        m.lock = true;
+        setTimeout(function () { if (game && !game.done) nextMemoryBoard(); }, 650);
+      }
+    } else {
+      game.combo = 0;
+      game.wrong++;
+      var el2 = document.querySelector('.mem-card[data-i="' + j + '"]');
+      if (el2) el2.classList.add('wrong');
+      el.classList.add('wrong');
+      m.lock = true;
+      SFX.play('wrong');
+      updateGameHud(false);
+      setTimeout(function () {
+        if (el2) { el2.classList.remove('open', 'wrong'); }
+        el.classList.remove('open', 'wrong');
+        if (game && game.mem) game.mem.lock = false;
+      }, 700);
+    }
+  }
+
+  /* ---------------- 신규 게임 3: 응급실 KTAS 분류 ---------------- */
+  function makeTriageQuestion() {
+    var pool = window.NP_TRIAGE || [];
+    var item = pickRecent(pool, game.recent);
+    return {
+      uid: 'triage_' + item.id, src: 'triage', subj: '응급실 KTAS 분류', chap: 'KTAS',
+      q: item.q, o: item.o.slice(), a: item.a, e: item.e, pt: item.pt, triage: true
+    };
+  }
+
+  /* ---------------- 신규 게임 4: 해부학 라벨링 ---------------- */
+  function anatomyBodySvg() {
+    return '<svg class="body-svg" viewBox="0 0 200 320" role="img" aria-label="도트 인체 그림">' +
+      '<rect x="82" y="14" width="36" height="34" fill="#ffd2a6" stroke="#07061a" stroke-width="4"/>' +
+      '<rect x="90" y="48" width="20" height="12" fill="#ffd2a6" stroke="#07061a" stroke-width="3"/>' +
+      '<rect x="62" y="60" width="76" height="122" fill="#3ae8ff" stroke="#07061a" stroke-width="4"/>' +
+      '<rect x="40" y="64" width="20" height="104" fill="#3ae8ff" stroke="#07061a" stroke-width="4"/>' +
+      '<rect x="140" y="64" width="20" height="104" fill="#3ae8ff" stroke="#07061a" stroke-width="4"/>' +
+      '<rect x="66" y="182" width="28" height="112" fill="#5a51c9" stroke="#07061a" stroke-width="4"/>' +
+      '<rect x="106" y="182" width="28" height="112" fill="#5a51c9" stroke="#07061a" stroke-width="4"/>' +
+      '<rect x="86" y="84" width="28" height="52" fill="#221c5c" opacity="0.35"/>' +
+      '<rect x="72" y="146" width="56" height="28" fill="#221c5c" opacity="0.25"/>' +
+      '</svg>';
+  }
+  function renderAnatomyShell() {
+    $('gameRunner').innerHTML =
+      '<div class="nav-row">' +
+        '<button class="pill-btn" id="gameBackBtn" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>게임 목록</button>' +
+        '<span class="ctx-tag">해부학 라벨링</span>' +
+      '</div>' +
+      '<div class="game-hud">' +
+        '<span class="hud-chip score">점수 <b id="gScore">0</b></span>' +
+        '<span class="hud-chip combo" id="gComboChip">콤보 <b id="gCombo">0</b></span>' +
+        '<span class="hud-chip" id="gTimeChip">남은 시간 <b id="gTime">60</b>초</span>' +
+      '</div>' +
+      '<div class="game-timer" id="gTimer"><i id="gTimerBar"></i></div>' +
+      '<div class="anatomy-wrap">' +
+        '<div class="anatomy-prompt" id="anaPrompt">준비 중...</div>' +
+        '<div class="anatomy-stage" id="anaStage">' + anatomyBodySvg() +
+          '<div class="ana-dots">' + (window.NP_ANATOMY || []).map(function (a) {
+            return '<button class="hotspot" type="button" data-id="' + a.id + '" style="left:' + a.x + '%;top:' + a.y + '%" aria-label="위치 선택"></button>';
+          }).join('') + '</div>' +
+        '</div>' +
+        '<div class="ana-fb" id="anaFb"></div>' +
+      '</div>';
+    $('gameBackBtn').addEventListener('click', exitGameToList);
+    updateGameHud(false);
+    var dots = document.querySelectorAll('#anaStage .hotspot');
+    for (var i = 0; i < dots.length; i++) {
+      (function (b) {
+        b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); anatomyClick(b.getAttribute('data-id'), b); } });
+      })(dots[i]);
+    }
+    var stage = $('anaStage');
+    if (stage && !stage.getAttribute('data-wired')) {
+      stage.setAttribute('data-wired', '1');
+      stage.addEventListener('click', function (e) {
+        var rect = stage.getBoundingClientRect(); if (!rect.width) return;
+        var px = e.clientX - rect.left, py = e.clientY - rect.top;
+        var list = window.NP_ANATOMY || [];
+        var best = null, bestD = 1e9;
+        for (var k = 0; k < list.length; k++) {
+          var hx = list[k].x / 100 * rect.width, hy = list[k].y / 100 * rect.height;
+          var d = Math.sqrt((hx - px) * (hx - px) + (hy - py) * (hy - py));
+          if (d < bestD) { bestD = d; best = list[k]; }
+        }
+        var radius = Math.max(24, rect.width * 0.2);
+        if (best && bestD <= radius) {
+          var b = document.querySelector('#anaStage .hotspot[data-id="' + best.id + '"]');
+          anatomyClick(best.id, b);
+        }
+      });
+    }
+    nextAnatomyPrompt();
+  }
+  function nextAnatomyPrompt() {
+    if (!game || game.done) return;
+    var list = window.NP_ANATOMY || [];
+    var recent = game.ana.recent || [];
+    var avail = list.filter(function (a) { return recent.indexOf(a.id) < 0; });
+    if (!avail.length) { avail = list.slice(); game.ana.recent = []; }
+    var t = avail[Math.floor(Math.random() * avail.length)];
+    game.ana.target = t;
+    game.ana.locked = false;
+    game.ana.recent.push(t.id);
+    if (game.ana.recent.length > 8) game.ana.recent.shift();
+    var dots = document.querySelectorAll('#anaStage .hotspot');
+    for (var i = 0; i < dots.length; i++) dots[i].className = 'hotspot';
+    if ($('anaPrompt')) $('anaPrompt').innerHTML = '「' + esc(t.ko) + ' <small>' + esc(t.en) + '</small>」의 위치를 탭하라!';
+    if ($('anaFb')) $('anaFb').innerHTML = '';
+  }
+  function anatomyClick(id, btn) {
+    if (!game || game.done || !game.ana || game.ana.locked) return;
+    var t = game.ana.target; if (!t) return;
+    game.ana.locked = true;
+    if (id === t.id) {
+      btn.classList.add('hit');
+      game.combo++;
+      if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+      game.correct++;
+      game.ana.correct++;
+      var pts = 15 + Math.min(game.combo, 10) * 3;
+      game.score += pts;
+      var gain = recordAnswer('anat_' + t.id, true, game.def.exp, 2);
+      SFX.play('correct');
+      comboPop((game.combo >= 2 ? game.combo + ' COMBO! ' : '') + t.ko + ' 정답! +' + pts + '점');
+      comboMilestone(game.combo);
+      updateGameHud(true);
+      if ($('anaFb')) $('anaFb').innerHTML = '<div class="game-feedback ok">정답! ' + esc(t.ko) + ' — ' + esc(t.hint) + '</div>';
+      setTimeout(function () { if (game && !game.done) nextAnatomyPrompt(); }, 620);
+    } else {
+      btn.classList.add('miss');
+      game.combo = 0;
+      game.wrong++;
+      SFX.play('wrong');
+      profHammer();
+      var correctBtn = document.querySelector('#anaStage .hotspot[data-id="' + t.id + '"]');
+      if (correctBtn) correctBtn.classList.add('hit');
+      updateGameHud(false);
+      if ($('anaFb')) $('anaFb').innerHTML = '<div class="game-feedback bad">오답! 「' + esc(t.ko) + '」는 ' + esc(t.hint) + ' 쪽이다.</div>';
+      setTimeout(function () { if (game && !game.done) nextAnatomyPrompt(); }, 1100);
+    }
+  }
+
+  /* ---------------- 신규 게임 5: 간호 계산 릴레이 ---------------- */
+  function renderRelayShell() {
+    $('gameRunner').innerHTML =
+      '<div class="nav-row">' +
+        '<button class="pill-btn" id="gameBackBtn" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>게임 목록</button>' +
+        '<span class="ctx-tag">간호 계산 릴레이 · 정답마다 +4초</span>' +
+      '</div>' +
+      '<div class="game-hud">' +
+        '<span class="hud-chip score">점수 <b id="gScore">0</b></span>' +
+        '<span class="hud-chip combo" id="gComboChip">연속 <b id="gCombo">0</b></span>' +
+        '<span class="hud-chip" id="gLivesChip"><span class="lives" id="gLives"></span></span>' +
+        '<span class="hud-chip" id="gTimeChip">남은 시간 <b id="gTime">30</b>초</span>' +
+      '</div>' +
+      '<div class="game-timer" id="gTimer"><i id="gTimerBar"></i></div>' +
+      '<div id="gameBody"></div>';
+    $('gameBackBtn').addEventListener('click', exitGameToList);
+    updateGameHud(false);
+    nextRelayQuestion();
+  }
+  function nextRelayQuestion() {
+    if (!game || game.done) return;
+    var list = window.NP_RELAY || [];
+    var recent = game.relay.recent || [];
+    var avail = list.filter(function (r) { return recent.indexOf(r.id) < 0; });
+    if (!avail.length) { avail = list.slice(); game.relay.recent = []; }
+    var item = avail[Math.floor(Math.random() * avail.length)];
+    game.relay.recent.push(item.id);
+    if (game.relay.recent.length > 8) game.relay.recent.shift();
+    game.q = item;
+    game.answered = false;
+    var body = $('gameBody'); if (!body) return;
+    body.innerHTML =
+      '<div class="game-card-q" id="gameQCard">' +
+        '<div class="relay-chain">연속 정답 <b>' + game.relay.chain + '</b> · 다음 정답 시 <b>+' + (15 + Math.min(game.relay.chain + 1, 10) * 3) + '</b>점 · 시간 +4초</div>' +
+        '<p class="game-q">' + esc(item.q) + '</p>' +
+        '<div class="ans-input-row"><input class="ans-input" id="gameAnsInput" type="text" inputmode="decimal" autocomplete="off" placeholder="숫자" aria-label="답 입력"><span class="ans-unit">' + esc(item.unit || '') + '</span></div>' +
+        '<div class="next-row" style="margin-top:10px"><button class="primary-btn" id="gameAnsBtn" type="button">제출</button></div>' +
+        '<div id="gameFeedback"></div>' +
+      '</div>';
+    var inp = $('gameAnsInput');
+    $('gameAnsBtn').addEventListener('click', submitRelay);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitRelay(); });
+    try { inp.focus(); } catch (e) {}
+  }
+  function submitRelay() {
+    if (!game || game.done || game.answered || game.type !== 'relay') return;
+    var item = game.q, inp = $('gameAnsInput');
+    if (!inp) return;
+    var raw = String(inp.value || '').replace(/,/g, '').trim();
+    if (raw === '' || isNaN(Number(raw))) { shakeEl(inp); return; }
+    var val = Number(raw);
+    var ok = Math.abs(val - item.a) <= (item.tol != null ? item.tol : 0.01);
+    game.answered = true;
+    inp.disabled = true;
+    if ($('gameAnsBtn')) $('gameAnsBtn').disabled = true;
+    var fb = $('gameFeedback');
+    if (ok) {
+      game.relay.chain++;
+      if (game.relay.chain > game.relay.maxChain) game.relay.maxChain = game.relay.chain;
+      game.combo = game.relay.chain;
+      if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+      game.correct++;
+      var pts = 15 + Math.min(game.relay.chain, 10) * 3;
+      game.score += pts;
+      game.timeLeft = Math.min(game.total + 30, game.timeLeft + 4);
+      var gain = recordAnswer('relay_' + item.id, true, game.def.exp, 2);
+      SFX.play('correct');
+      comboPop((game.relay.chain >= 2 ? game.relay.chain + ' 연속! ' : '') + '+' + pts + '점 · 시간 +4초');
+      comboMilestone(game.relay.chain);
+      updateGameHud(true);
+      if (fb) fb.innerHTML = '<div class="game-feedback ok">정답! ' + esc(fmtNum(item.a)) + ' ' + esc(item.unit || '') + ' · +' + pts + '점 · +4초</div>';
+      var rect = $('gameQCard') ? $('gameQCard').getBoundingClientRect() : null;
+      if (rect) burstConfetti(rect.left + rect.width / 2, rect.top + 80, 22);
+      game.nextTid = setTimeout(function () { if (game && !game.done) nextRelayQuestion(); }, 520);
+    } else {
+      game.relay.chain = 0;
+      game.combo = 0;
+      game.wrong++;
+      game.lives--;
+      recordAnswer('relay_' + item.id, false, game.def.exp, 2);
+      writeWrongNote({ uid: 'relay_' + item.id, src: 'drug', q: item.q, ans: item.a, tol: item.tol, unit: item.unit, e: item.e, pt: item.pt, subj: '간호 계산 릴레이', chap: '' }, false);
+      SFX.play('wrong');
+      profHammer();
+      updateGameHud(false);
+      if (fb) fb.innerHTML = '<div class="game-feedback bad">오답! 정답은 ' + esc(fmtNum(item.a)) + ' ' + esc(item.unit || '') + '<span class="sol">' + esc(item.e) + '</span></div>';
+      if (game.lives <= 0) { game.nextTid = setTimeout(function () { if (game && !game.done) endGame('lives'); }, 1200); }
+      else game.nextTid = setTimeout(function () { if (game && !game.done) nextRelayQuestion(); }, 1500);
+    }
+  }
+
+  /* ---------------- 온보딩 · 도움말 · 버전 기록 ---------------- */
+  var ONBOARD_SLIDES = [
+    { t: '1 / 3 · 과목별 퀴즈', d: '국시 8과목 381문항과 통합사례 113문항을 5지선다로 풀어 보자. 틀리면 교수님 뿅망치와 함께 오답 도감에 자동 저장되고, 해설·핵심 포인트를 바로 확인할 수 있다. 모의고사(50문항·60분)와 학습 통계도 있다.', e: '📚' },
+    { t: '2 / 3 · 게임 10종 & 보스전', d: '교수님 피하기·임상검사 스피드·NANDA 매칭·약물계산·오답 서바이벌에 더해 심전도 응급 판독·약물 짝 맞추기 메모리·응급실 KTAS 분류·해부학 라벨링·간호 계산 릴레이까지 10종! 매일 바뀌는 오늘의 보스전과 일일·주간 퀘스트도 있다.', e: '🎮' },
+    { t: '3 / 3 · 간호사 가챠 & 15단계 진화', d: '공부 보상 코인으로 61종 도트 아이템(청진기·캡·가운·펫·배경·이펙트·무기·등불)을 모아 보자. 1회/5연차/10연차, 5등급(일반·희귀·에픽·전설·신화), 천장(10/30/80), 도감 완성도까지! 레벨을 올리면 Lv.1~15단계로 간호사가 진화한다.', e: '🎁' }
+  ];
+  var onboardIdx = 0;
+  function paintOnboarding() {
+    var sl = ONBOARD_SLIDES[onboardIdx];
+    var body = $('onboardBody'); if (!body || !sl) return;
+    body.innerHTML = '<div class="onb-emoji" aria-hidden="true">' + sl.e + '</div>' +
+      '<div class="onb-title">' + esc(sl.t) + '</div>' +
+      '<p class="onb-desc">' + esc(sl.d) + '</p>' +
+      '<div class="onb-dots">' + ONBOARD_SLIDES.map(function (_, i) { return '<i class="' + (i === onboardIdx ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      '<div class="next-row"><button class="primary-btn" id="onbNextBtn" type="button">' + (onboardIdx >= ONBOARD_SLIDES.length - 1 ? '시작하기!' : '다음 →') + '</button></div>';
+    $('onbNextBtn').addEventListener('click', function () {
+      if (onboardIdx >= ONBOARD_SLIDES.length - 1) {
+        lsSet('np_onboarding_done', '1');
+        closeSheet($('onboardSheet'));
+        SFX.play('start');
+        return;
+      }
+      onboardIdx++;
+      paintOnboarding();
+    });
+  }
+  function maybeShowOnboarding() {
+    if (lsGet('np_onboarding_done') === '1') return;
+    if (document.querySelector('.sheet-backdrop:not(.hidden)')) { setTimeout(maybeShowOnboarding, 1500); return; }
+    onboardIdx = 0;
+    paintOnboarding();
+    openSheet($('onboardSheet'));
+  }
+  function openHelpSheet() { openSheet($('helpSheet')); }
+
+  /* ---------------- 초기화 (확장) ---------------- */
+  function claimDailyLogin() {
+    var day = todayKST();
+    if (lsGet('np_login_coin_day') === day) return;
+    lsSet('np_login_coin_day', day);
+    var add = 1 + (hasFullSet('bg') ? 1 : 0);
+    setCoins(getCoins() + add);
+    updateHeader(false);
+    setTimeout(function () { showToast('🪙 일일 출석 코인 +' + add + (add > 1 ? ' (배경 풀세트 보너스!)' : ''), 'good'); SFX.play('coin'); }, 800);
+  }
+  function bindNewSheets() {
+    var pairs = [['searchSheet', 'searchClose'], ['settingsSheet', 'settingsClose'], ['statsSheet', 'statsClose'], ['dailyQSheet', 'dailyQClose'], ['helpSheet', 'helpClose'], ['onboardSheet', 'onboardClose']];
+    pairs.forEach(function (p) {
+      var sheet = $(p[0]), btn = $(p[1]);
+      if (btn) btn.addEventListener('click', function () { closeSheet(sheet); });
+      if (sheet) sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(sheet); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      pairs.forEach(function (p) { var el = $(p[0]); if (el && !el.classList.contains('hidden')) closeSheet(el); });
+    });
+  }
+  function initExpansion() {
+    if ($('ddayBtn')) $('ddayBtn').addEventListener('click', function () { openSettingsSheet('dday'); });
+    if ($('settingsBtn')) $('settingsBtn').addEventListener('click', function () { openSettingsSheet(); });
+    if ($('searchBtn')) $('searchBtn').addEventListener('click', function () {
+      openSheet($('searchSheet'));
+      runUnifiedSearch('');
+      var inp = $('searchInput'); if (inp) { inp.value = ''; try { inp.focus(); } catch (e) {} }
+    });
+    if ($('searchInput')) $('searchInput').addEventListener('input', function (e) { runUnifiedSearch(e.target.value); });
+    if ($('searchResults')) $('searchResults').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.search-item') : null;
+      if (!b) return;
+      gotoSearchResult(b.getAttribute('data-tab'), b.getAttribute('data-q'));
+    });
+    if ($('searchCatChips')) $('searchCatChips').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.chip') : null; if (!b) return;
+      searchCat = b.getAttribute('data-sc') || 'all';
+      runUnifiedSearch(searchQuery);
+    });
+    if ($('searchRecentChips')) $('searchRecentChips').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.chip') : null; if (!b) return;
+      var q = b.getAttribute('data-recent') || '';
+      if ($('searchInput')) $('searchInput').value = q;
+      runUnifiedSearch(q);
+    });
+    if ($('setFontChips')) $('setFontChips').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.chip') : null; if (!b) return;
+      lsSet('np_fontsize', b.getAttribute('data-fs')); applyFontSize(); paintSettingsButtons(); SFX.play('select');
+    });
+    if ($('setThemeChips')) $('setThemeChips').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.chip') : null; if (!b) return;
+      lsSet('np_theme', b.getAttribute('data-theme')); applyTheme(); paintSettingsButtons(); SFX.play('select');
+    });
+    if ($('setBgmBtn')) $('setBgmBtn').addEventListener('click', function () { BGM.toggle(); paintBgmBtn(); paintSettingsButtons(); });
+    if ($('setSfxBtn')) $('setSfxBtn').addEventListener('click', function () {
+      SFX.toggle();
+      if ($('sfxBtn')) { $('sfxBtn').textContent = SFX.isOn() ? '♪ ON' : '♪ OFF'; $('sfxBtn').classList.toggle('off', !SFX.isOn()); }
+      paintSettingsButtons();
+    });
+    if ($('setGoalOpts')) $('setGoalOpts').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.goal-opt') : null; if (!b) return;
+      lsSet('np_goal', b.getAttribute('data-v'));
+      updateHeader(false); paintSettingsButtons(); SFX.play('select');
+      showToast('오늘 목표 ' + getGoal() + '문항으로 설정', 'good');
+    });
+    if ($('helpBtn')) $('helpBtn').addEventListener('click', openHelpSheet);
+    if ($('onboardNextBtn')) $('onboardNextBtn').addEventListener('click', function () {});
+    if ($('exportBtn')) $('exportBtn').addEventListener('click', exportBackup);
+    if ($('importBtn')) $('importBtn').addEventListener('click', importBackup);
+    if ($('resetBtn')) $('resetBtn').addEventListener('click', handleResetClick);
+    if ($('phAntidoteChip')) $('phAntidoteChip').addEventListener('click', function () { phAntidoteOnly = !phAntidoteOnly; renderPhAntidoteChip(); renderPhArea(); SFX.play('select'); });
+    if ($('mockExamBtn')) $('mockExamBtn').addEventListener('click', startMockExam);
+    if ($('statsBtn')) $('statsBtn').addEventListener('click', openStatsSheet);
+    if ($('bgmBtn')) $('bgmBtn').addEventListener('click', function () { BGM.toggle(); paintBgmBtn(); });
+    if ($('nickSaveBtn')) $('nickSaveBtn').addEventListener('click', function () {
+      var v = String($('nickInput').value || '').trim().slice(0, 20);
+      lsSet('np_nickname', v);
+      paintNickLamp();
+      if (normNick(v) === '나이팅게일' || normNick(v) === 'nightingale') {
+        setEgg('nightingale_name');
+        SFX.play('harp');
+        showToast('등불이 반짝인다…', 'good');
+      } else {
+        SFX.play('select');
+        showToast('이름 저장됨', 'good');
+      }
+    });
+    if ($('examSaveBtn')) $('examSaveBtn').addEventListener('click', function () {
+      var v = $('examDateInput') ? $('examDateInput').value : '';
+      if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+        lsSet('np_exam_date', v);
+        paintDday();
+        SFX.play('select');
+        var d = daysToExam();
+        showToast('국시일 저장! ' + (d === null ? '' : (d >= 0 ? ('D-' + d) : ('D+' + Math.abs(d)))), 'good');
+      } else {
+        showToast('날짜를 선택해라', 'bad');
+      }
+    });
+    if ($('examClearBtn')) $('examClearBtn').addEventListener('click', function () {
+      lsDel('np_exam_date'); paintDday();
+      if ($('examDateInput')) $('examDateInput').value = '';
+      showToast('시험일을 지웠다', 'good');
+    });
+    bindNewSheets();
+    applyFontSize();
+    applyTheme();
+    if (lsGet('np_tier15_migrated') !== '1') {
+      lsSet('np_tier15_migrated', '1');
+      var curT15 = nurseTierFor(levelOf(getExp()));
+      var oldT15 = parseInt(lsGet('np_nurse_tier') || '0', 10) || 0;
+      lsSet('np_nurse_tier', String(Math.min(15, Math.max(oldT15, curT15.idx))));
+    }
+    paintDday();
+    paintNickLamp();
+    paintBgmBtn();
+    maybeRestoreRainbow();
+    showNightBanner();
+    bindNurseTap();
+    claimDailyLogin();
+    renderQuestPanel();
+    setTimeout(maybeShowOnboarding, 1200);
+    setTimeout(maybeDailyQuestion, 2600);
+    maybeGrantHintToken();
+  }
+
+  /* ---------------- 교수님 힌트 토큰 (호감도 Lv.7 주간 1개) ---------------- */
+  function getHintTokens() { var v = parseInt(lsGet('np_hint_tokens') || '0', 10); return (isNaN(v) || v < 0) ? 0 : v; }
+  function maybeGrantHintToken() {
+    var lv = profAffLevel();
+    if (lv < 7) return;
+    var wk = isoWeekKey();
+    if (lsGet('np_hint_week') === wk) return;
+    lsSet('np_hint_week', wk);
+    if (getHintTokens() < 3) { lsSet('np_hint_tokens', String(getHintTokens() + 1)); showToast('💡 교수님 힌트 토큰 +1 (호감도 Lv.7 특전)', 'good'); }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

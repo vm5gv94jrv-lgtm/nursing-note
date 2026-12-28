@@ -330,20 +330,26 @@
     { a: '칼슘 글루코네이트', b: '고칼륨혈증', note: '심근 안정화 목적으로 사용' }
   ];
 
-  /* 6-4. 해부학 라벨링 — 12개 장기 (도트 인체 위 좌표 %, x/y) */
+  /* 6-4. 해부학 라벨링 — 12개 장기
+     좌표는 anatomyBodySvg() viewBox(0 0 200 320) 실좌표의 백분율 환산값:
+     x% = viewBox x / 200 × 100, y% = viewBox y / 320 × 100.
+     표준 해부학적 자세 기준 — 화면 왼쪽 = 대상자 오른쪽(R), 화면 오른쪽 = 대상자 왼쪽(L).
+     기준면: 쇄골선 y=74/320(23.1%), 횡격막 경계 y=136/320(42.5%),
+     복부 4분면 교차(배꼽) y=160/320(50%), 골반 상계 y=186/320(58.1%), 치골 상부 y=206/320(64.4%),
+     다리 시작 y=210/320(65.6%). */
   window.NP_ANATOMY = [
-    { id: 'an01', ko: '심장', en: 'Heart', x: 57, y: 34, hint: '왼쪽 가슴(좌흉부)' },
-    { id: 'an02', ko: '간', en: 'Liver', x: 38, y: 42, hint: '우상복부(RUQ)' },
-    { id: 'an03', ko: '비장', en: 'Spleen', x: 65, y: 44, hint: '좌상복부(LUQ)' },
-    { id: 'an04', ko: '충수', en: 'Appendix', x: 43, y: 66, hint: '우하복부 McBurney 점' },
-    { id: 'an05', ko: '담낭', en: 'Gallbladder', x: 46, y: 48, hint: '간 아래 우상복부' },
-    { id: 'an06', ko: '췌장', en: 'Pancreas', x: 53, y: 48, hint: '상복부 가로 위치' },
-    { id: 'an07', ko: '신장', en: 'Kidneys', x: 37, y: 54, hint: '옆구리(T12~L3)' },
-    { id: 'an08', ko: '방광', en: 'Bladder', x: 52, y: 77, hint: '치골 상부' },
-    { id: 'an09', ko: '갑상선', en: 'Thyroid', x: 50, y: 14, hint: '앞목' },
-    { id: 'an10', ko: '폐 첨부', en: 'Lung apex', x: 44, y: 23, hint: '쇄골 위' },
-    { id: 'an11', ko: '위', en: 'Stomach', x: 58, y: 44, hint: '좌상복부·상복부' },
-    { id: 'an12', ko: 'S상 결장', en: 'Sigmoid colon', x: 56, y: 70, hint: '좌하복부(LLQ)' }
+    { id: 'an01', ko: '심장', en: 'Heart', x: 57, y: 30.63, hint: '좌측 흉부(화면 오른쪽 가슴)' },          /* viewBox (114, 98) */
+    { id: 'an02', ko: '간', en: 'Liver', x: 33, y: 43.13, hint: '우상복부(RUQ · 화면 왼쪽 위)' },        /* viewBox (66, 138) */
+    { id: 'an03', ko: '비장', en: 'Spleen', x: 68, y: 44.38, hint: '좌상복부 바깥쪽(LUQ · 화면 오른쪽 옆구리)' }, /* viewBox (136, 142) */
+    { id: 'an04', ko: '충수', en: 'Appendix', x: 41, y: 55.63, hint: '우하복부 McBurney 점(화면 왼쪽 아래)' }, /* viewBox (82, 178) */
+    { id: 'an05', ko: '담낭', en: 'Gallbladder', x: 42, y: 46.88, hint: '간 아래 우상복부(RUQ)' },        /* viewBox (84, 150) */
+    { id: 'an06', ko: '췌장', en: 'Pancreas', x: 52, y: 48.75, hint: '명치 중앙~좌측 횡행' },             /* viewBox (104, 156) */
+    { id: 'an07', ko: '신장', en: 'Kidneys', x: 32, y: 49.38, hint: '옆구리(T12~L3 높이)' },              /* viewBox (64, 158) */
+    { id: 'an08', ko: '방광', en: 'Bladder', x: 50, y: 61.88, hint: '골반 정중앙 치골 상부' },             /* viewBox (100, 198) */
+    { id: 'an09', ko: '갑상선', en: 'Thyroid', x: 50, y: 17.5, hint: '앞목 중앙' },                       /* viewBox (100, 56) */
+    { id: 'an10', ko: '폐 첨부', en: 'Lung apex', x: 39, y: 21.25, hint: '쇄골 위 상부 흉곽' },          /* viewBox (78, 68) */
+    { id: 'an11', ko: '위', en: 'Stomach', x: 58, y: 43.75, hint: '좌상복부(LUQ · 화면 오른쪽 위)' },   /* viewBox (116, 140) */
+    { id: 'an12', ko: 'S상 결장', en: 'Sigmoid colon', x: 60, y: 55, hint: '좌하복부(LLQ · 화면 오른쪽 아래)' } /* viewBox (120, 176) */
   ];
 
   /* 6-5. 간호 계산 릴레이 — 12문제 */

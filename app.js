@@ -353,21 +353,21 @@
 
   /* ================= 뱃지 · 간호사 진화 · 교수님 호감도 ================= */
   var NURSE_TIERS = [
-    { idx: 1, min: 1, spr: 'nurse_a1', name: '간호학과 지망생', title: '꿈나무', quote: '간호사가 될 거다냥!', desc: '교복과 책가방을 멘 꿈나무' },
-    { idx: 2, min: 2, spr: 'nurse_a2', name: '간호학생 1학년', title: '해부학 입문', quote: '뼈 이름은 다 외웠다냥!', desc: '실험복을 입은 해부학 입문자' },
-    { idx: 3, min: 3, spr: 'nurse_a3', name: '간호학생 2학년', title: '기본간호 실습생', quote: '혈압계는 내 친구다냥', desc: '실습복과 혈압계를 든 기본간호 실습생' },
-    { idx: 4, min: 4, spr: 'nurse_a4', name: '간호학생 3학년', title: '병동 실습생', quote: '병동 실습 나갔다냥!', desc: '실습복에 청진기를 멘 병동 실습생' },
-    { idx: 5, min: 5, spr: 'nurse_a5', name: '간호학생 4학년', title: '국시 준비생', quote: '문제집과 커피가 내 무기다냥', desc: '문제집과 커피를 든 국시 준비생' },
-    { idx: 6, min: 6, spr: 'nurse2', name: '신규간호사', title: '프리셉티 졸업', quote: '프리셉티 졸업했다냥! 이제 진짜 간호사다냥', desc: '흰 유니폼과 적십자 캡, 주사기를 든 첫 간호사' },
-    { idx: 7, min: 7, spr: 'nurse3', name: '주임간호사', title: '병동 해결사', quote: '이 병동 문제는 내가 안다냥', desc: '청록 유니폼에 손전등과 메모지를 든 베테랑' },
-    { idx: 8, min: 8, spr: 'nurse6', name: '책임간호사', title: '야간 근무 마스터', quote: '야간 당직은 내가 지킨다냥', desc: '손전등과 차트를 든 야간 근무 마스터' },
-    { idx: 9, min: 9, spr: 'nurse4', name: '수간호사', title: '병동의 지배자', quote: '병동은 내가 지배한다냥', desc: '남색 스트라이프 캡과 청진기, 차트를 든 병동 리더' },
-    { idx: 10, min: 10, spr: 'nurse7', name: '간호과장', title: '운영의 달인', quote: '병동 운영은 계획대로다냥', desc: '정장과 태블릿을 든 운영의 달인' },
-    { idx: 11, min: 11, spr: 'nurse8', name: '간호부장', title: '병원 수호자', quote: '병원의 기준은 내가 세운다냥', desc: '흰 가운과 금빛 명패를 단 병원 수호자' },
-    { idx: 12, min: 12, spr: 'nurse9', name: '간호학 교수', title: '지식 전파자', quote: '오늘도 한 문제 풀어라냥', desc: '학사모와 책을 든 지식 전파자' },
-    { idx: 13, min: 13, spr: 'nurse10', name: '석학', title: '논문 마스터', quote: '근거중심간호가 답이다냥', desc: '졸업모자와 논문을 든 석학' },
-    { idx: 14, min: 14, spr: 'nurse5', name: '간호의 신', title: '나이팅게일의 후예', quote: '환자가 먼저다냥', desc: '흰 가운과 후광, 날개를 펼친 간호의 신' },
-    { idx: 15, min: 15, spr: 'nurse11', name: '나이팅게일', title: '등불을 든 여인', quote: '등불을 들고 모두의 곁으로 간다냥', desc: '등불과 빅토리아 드레스를 갖춘 최종 진화' }
+    { idx: 1, min: 1, spr: 'nurse_a1', name: '간호학과 지망생', title: '꿈나무', quote: '간호사가 될 거야!', desc: '교복과 책가방을 멘 꿈나무' },
+    { idx: 2, min: 2, spr: 'nurse_a2', name: '간호학생 1학년', title: '해부학 입문', quote: '뼈 이름은 다 외웠어!', desc: '실험복을 입은 해부학 입문자' },
+    { idx: 3, min: 3, spr: 'nurse_a3', name: '간호학생 2학년', title: '기본간호 실습생', quote: '혈압계는 내 친구야', desc: '실습복과 혈압계를 든 기본간호 실습생' },
+    { idx: 4, min: 4, spr: 'nurse_a4', name: '간호학생 3학년', title: '병동 실습생', quote: '병동 실습 나갔다!', desc: '실습복에 청진기를 멘 병동 실습생' },
+    { idx: 5, min: 5, spr: 'nurse_a5', name: '간호학생 4학년', title: '국시 준비생', quote: '문제집과 커피가 내 무기야', desc: '문제집과 커피를 든 국시 준비생' },
+    { idx: 6, min: 6, spr: 'nurse2', name: '신규간호사', title: '프리셉티 졸업', quote: '프리셉티 졸업했어! 이제 진짜 간호사야', desc: '흰 유니폼과 적십자 캡, 주사기를 든 첫 간호사' },
+    { idx: 7, min: 7, spr: 'nurse3', name: '주임간호사', title: '병동 해결사', quote: '이 병동 문제는 내가 알아', desc: '청록 유니폼에 손전등과 메모지를 든 베테랑' },
+    { idx: 8, min: 8, spr: 'nurse6', name: '책임간호사', title: '야간 근무 마스터', quote: '야간 당직은 내가 지킨다', desc: '손전등과 차트를 든 야간 근무 마스터' },
+    { idx: 9, min: 9, spr: 'nurse4', name: '수간호사', title: '병동의 지배자', quote: '병동은 내가 지배한다', desc: '남색 스트라이프 캡과 청진기, 차트를 든 병동 리더' },
+    { idx: 10, min: 10, spr: 'nurse7', name: '간호과장', title: '운영의 달인', quote: '병동 운영은 계획대로다', desc: '정장과 태블릿을 든 운영의 달인' },
+    { idx: 11, min: 11, spr: 'nurse8', name: '간호부장', title: '병원 수호자', quote: '병원의 기준은 내가 세운다', desc: '흰 가운과 금빛 명패를 단 병원 수호자' },
+    { idx: 12, min: 12, spr: 'nurse9', name: '간호학 교수', title: '지식 전파자', quote: '오늘도 한 문제 풀어라', desc: '학사모와 책을 든 지식 전파자' },
+    { idx: 13, min: 13, spr: 'nurse10', name: '석학', title: '논문 마스터', quote: '근거중심간호가 답이다', desc: '졸업모자와 논문을 든 석학' },
+    { idx: 14, min: 14, spr: 'nurse5', name: '간호의 신', title: '나이팅게일의 후예', quote: '환자가 먼저다', desc: '흰 가운과 후광, 날개를 펼친 간호의 신' },
+    { idx: 15, min: 15, spr: 'nurse11', name: '나이팅게일', title: '등불을 든 여인', quote: '등불을 들고 모두의 곁으로 간다', desc: '등불과 빅토리아 드레스를 갖춘 최종 진화' }
   ];
   function nurseTierFor(level) {
     var t = NURSE_TIERS[0];
@@ -438,7 +438,7 @@
     { id: 'steth_pink', cat: 'steth', name: '핑크 청진기', col: '#ff5fa2', tier: 1, desc: '핑크빛 청진기' },
     { id: 'steth_violet', cat: 'steth', name: '보라 청진기', col: '#b191ff', tier: 2, desc: '희귀 보라 청진기' },
     { id: 'steth_rainbow', cat: 'steth', name: '무지개 청진기', spr: 'steth_rainbow', tier: 3, desc: '에픽 무지개 청진기' },
-    { id: 'steth_galaxy', cat: 'steth', name: '은하 청진기', spr: 'steth_galaxy', tier: 4, desc: '전설 — 별가루가 흐르는 은하 청진기', flavor: '심장 소리가 우주 같다냥' },
+    { id: 'steth_galaxy', cat: 'steth', name: '은하 청진기', spr: 'steth_galaxy', tier: 4, desc: '전설 — 별가루가 흐르는 은하 청진기', flavor: '심장 소리가 우주 같아' },
     { id: 'steth_dragon', cat: 'steth', name: '황금 드래곤 청진기', spr: 'steth_dragon', tier: 5, desc: '신화 — 황금빛 용의 기운이 깃든 청진기' },
     /* --- 캡·모자 10 (기존 3 + 신규 7) --- */
     { id: 'cap_ribbon', cat: 'cap', name: '리본 캡', spr: 'cap_ribbon', tier: 1, desc: '분홍 리본이 달린 흰 캡' },
@@ -456,7 +456,7 @@
     { id: 'gown_mint', cat: 'gown', name: '민트 스크럽', spr: 'gown_mint', tier: 1, desc: '병동 기본 민트 스크럽' },
     { id: 'gown_pink', cat: 'gown', name: '핑크 스크럽', spr: 'gown_pink', tier: 1, desc: '소아병동 인기 핑크 스크럽' },
     { id: 'gown_navy', cat: 'gown', name: '네이비 간호복', spr: 'gown_navy', tier: 2, desc: '희귀 네이비 간호복' },
-    { id: 'gown_hanbok', cat: 'gown', name: '한복 간호사', spr: 'gown_hanbok', tier: 3, desc: '에픽 — 새해 한복 간호사', flavor: '명절에도 병동을 지킨다냥' },
+    { id: 'gown_hanbok', cat: 'gown', name: '한복 간호사', spr: 'gown_hanbok', tier: 3, desc: '에픽 — 새해 한복 간호사', flavor: '명절에도 병동을 지킨다' },
     { id: 'gown_astro', cat: 'gown', name: '우주복', spr: 'gown_astro', tier: 3, desc: '에픽 — 우주 정거장용 우주복' },
     { id: 'gown_detective', cat: 'gown', name: '탐정 코트', spr: 'gown_detective', tier: 3, desc: '에픽 — 사건을 해결하는 탐정 코트' },
     { id: 'gown_idol', cat: 'gown', name: '아이돌 무대 의상', spr: 'gown_idol', tier: 4, desc: '전설 — 무대 위에서 반짝이는 의상' },
@@ -468,8 +468,8 @@
     { id: 'pet_hamster', cat: 'pet', name: '햄스터 펫', spr: 'pet_hamster', tier: 2, desc: '볼주머니 가득 햄스터' },
     { id: 'pet_penguin', cat: 'pet', name: '펭귄 펫', spr: 'pet_penguin', tier: 2, desc: '뒤뚱뒤뚱 펭귄' },
     { id: 'pet_axolotl', cat: 'pet', name: '아홀로틀 펫', spr: 'pet_axolotl', tier: 3, desc: '에픽 — 아가미가 귀여운 아홀로틀' },
-    { id: 'pet_dragon', cat: 'pet', name: '아기 드래곤', spr: 'pet_dragon', tier: 4, desc: '전설 — 병동을 지키는 아기 드래곤', flavor: '뿅망치를 무서워한다냥' },
-    { id: 'pet_phoenix', cat: 'pet', name: '불사조', spr: 'pet_phoenix', tier: 5, desc: '신화 — 불꽃에서 다시 태어난 불사조', flavor: '시험 전날 밤에만 운다냥' },
+    { id: 'pet_dragon', cat: 'pet', name: '아기 드래곤', spr: 'pet_dragon', tier: 4, desc: '전설 — 병동을 지키는 아기 드래곤', flavor: '뿅망치를 무서워한다' },
+    { id: 'pet_phoenix', cat: 'pet', name: '불사조', spr: 'pet_phoenix', tier: 5, desc: '신화 — 불꽃에서 다시 태어난 불사조', flavor: '시험 전날 밤에만 운다' },
     /* --- 배경 10 (기존 3 + 신규 7) --- */
     { id: 'bg_ward', cat: 'bg', name: '병동 배경', spr: 'bg-ward', tier: 1, desc: '민트빛 병동 배경' },
     { id: 'bg_er', cat: 'bg', name: '응급실 배경', spr: 'bg-er', tier: 1, desc: '붉은 응급실 배경' },
@@ -480,7 +480,7 @@
     { id: 'bg_lab', cat: 'bg', name: '연구실 배경', spr: 'bg-lab', tier: 3, desc: '에픽 — 현미경과 논문이 쌓인 고요한 연구실' },
     { id: 'bg_cherry', cat: 'bg', name: '벚꽃 캠퍼스 배경', spr: 'bg-cherry', tier: 3, desc: '에픽 — 벚꽃이 흩날리는 캠퍼스' },
     { id: 'bg_beach', cat: 'bg', name: '해변 진료소 배경', spr: 'bg-beach', tier: 3, desc: '에픽 — 바다가 보이는 진료소' },
-    { id: 'bg_space', cat: 'bg', name: '우주 정거장 배경', spr: 'bg-space', tier: 4, desc: '전설 — 은하가 펼쳐진 우주 정거장', flavor: '무중력에서도 활력징후는 잰다냥' },
+    { id: 'bg_space', cat: 'bg', name: '우주 정거장 배경', spr: 'bg-space', tier: 4, desc: '전설 — 은하가 펼쳐진 우주 정거장', flavor: '무중력에서도 활력징후는 잰다' },
     /* --- 이펙트 10 (신규) --- */
     { id: 'eff_sparkle', cat: 'effect', name: '반짝임 트레일', fx: 'sparkle', tier: 2, desc: '희귀 — 반짝이는 별가루가 따라온다' },
     { id: 'eff_hearts', cat: 'effect', name: '하트 버블', fx: 'hearts', tier: 2, desc: '희귀 — 하트가 피어오른다' },
@@ -564,7 +564,7 @@
       dd = Math.round((ex - td) / 86400000);
     }
     if (md >= '12-28' || md <= '01-07') {
-      return { id: 'newyear', name: '새해 한정 배너', desc: '새해 복 많이 받으라냥! 한복·족두리·벚꽃잎·산타 픽업 UP', featured: ['cap_jokduri', 'gown_hanbok', 'eff_sakura', 'cap_santa'] };
+      return { id: 'newyear', name: '새해 한정 배너', desc: '새해 복 많이 받으세요! 한복·족두리·벚꽃잎·산타 픽업 UP', featured: ['cap_jokduri', 'gown_hanbok', 'eff_sakura', 'cap_santa'] };
     }
     if (dd !== null && dd >= 0 && dd <= 100) {
       return { id: 'd100', name: '국시 D-100 응원 배너', desc: '국시 D-' + dd + '! 황금 차트·황금 후광·금색 청진기 픽업 UP', featured: ['eff_chart', 'eff_halo_gold', 'steth_gold'] };
@@ -3203,13 +3203,12 @@
     var pts = getAff(), lv = Math.floor(pts / 5) + 1;
     var best = parseInt(lsGet('np_best_prof') || '0', 10) || 0;
     var bcombo = parseInt(lsGet('np_bestcombo_prof') || '0', 10) || 0;
-    var tokens = getHintTokens();
     var party = (lv >= 10 && getSeasonalBanner().id === 'birthday');
     var sprite = party ? pixSvgMulti([{ name: 'prof' }, { name: 'cap_crown' }]) : pixSvg('prof');
     el.innerHTML =
       '<div class="pp-face" title="교수님">' + sprite + '</div>' +
       '<div class="pp-main">' +
-        '<div class="pp-title">교수님 호감도 Lv.' + lv + ' <span class="pp-hearts">' + affHearts(pts) + '</span>' + (lv >= 7 ? ' <span class="pp-token">💡 힌트 토큰 ' + tokens + '</span>' : '') + '</div>' +
+        '<div class="pp-title">교수님 호감도 Lv.' + lv + ' <span class="pp-hearts">' + affHearts(pts) + '</span></div>' +
         '<div class="pp-sub">단답형 ' + PROF.length + '문항 · 최고 ' + best + '점 · 최고 콤보 ' + bcombo + ' · 맞히면 ♥ 상승, 틀리면 뿅망치!</div>' +
       '</div>';
     bindProfTap();
@@ -3427,7 +3426,7 @@
     $('gameRunner').innerHTML =
       '<div class="nav-row">' +
         '<button class="pill-btn" id="gameBackBtn" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>게임 목록</button>' +
-        '<span class="ctx-tag">' + esc(def.icon) + ' ' + esc(def.title) + '</span>' +
+        '<span class="ctx-tag">' + esc(def.title) + '</span>' +
       '</div>' +
       '<div class="game-hud">' +
         '<span class="hud-chip score">점수 <b id="gScore">0</b></span>' +
@@ -3958,7 +3957,6 @@
         '</div>' +
         '<div class="prof-chalk" id="profChalk">' +
           '<p class="prof-q">' + esc(q.q) + '</p>' +
-          (q.hint ? '<div class="prof-hint">힌트 · ' + esc(q.hint) + '</div>' : '') +
         '</div>' +
         '<div class="prof-clock-row">' +
           '<div class="prof-clock" id="profClock"><b id="gTime">' + Math.ceil(game.timeLeft) + '</b><span>초</span></div>' +
@@ -3968,7 +3966,6 @@
           '<input class="prof-input" id="profAnsInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="정답 입력 후 제출" aria-label="답 입력">' +
           '<button class="primary-btn" id="profSubmitBtn" type="button">제출</button>' +
         '</div>' +
-        (getHintTokens() > 0 ? '<div class="prof-token-row"><button class="mini-btn" id="profHintBtn" type="button">💡 힌트 토큰 사용 (' + getHintTokens() + ')</button></div>' : '') +
         '<div id="gameFeedback"></div>' +
       '</div>';
     if ($('gRound')) $('gRound').textContent = String(game.poolPos);
@@ -3976,18 +3973,6 @@
     $('profSubmitBtn').addEventListener('click', submit);
     var inp = $('profAnsInput');
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
-    if ($('profHintBtn')) $('profHintBtn').addEventListener('click', function () {
-      if (!game || game.done || game.answered) return;
-      var tk = getHintTokens(); if (tk <= 0) return;
-      lsSet('np_hint_tokens', String(tk - 1));
-      var ansTxt = String(q.a || '');
-      var hEl = document.createElement('div');
-      hEl.className = 'prof-hint';
-      hEl.textContent = '💡 첫 글자: 「' + ansTxt.charAt(0) + '」 · 글자 수 ' + ansTxt.replace(/\s/g, '').length;
-      var chalkEl = $('profChalk'); if (chalkEl) chalkEl.appendChild(hEl);
-      $('profHintBtn').disabled = true;
-      SFX.play('select');
-    });
     try { inp.focus(); } catch (e) {}
     updateProfClock();
   }
@@ -5934,7 +5919,7 @@
     el.innerHTML = h;
     document.body.appendChild(el);
     SFX.play('heartBig');
-    showToast('간호사: “여기까지가 내 매력이다냥! ♥”', 'good');
+    showToast('간호사: “여기까지가 내 매력이야! ♥”', 'good');
     setEgg('nurse_hearts');
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1500);
   }
@@ -6000,7 +5985,7 @@
       var el = document.createElement('div');
       el.className = 'night-banner';
       el.id = 'nightBanner';
-      el.innerHTML = '🌙 <b>야간 당직 모드</b> — 새벽 공부엔 커피 한 잔 ☕ · 오늘도 수고한다냥';
+      el.innerHTML = '🌙 <b>야간 당직 모드</b> — 새벽 공부엔 커피 한 잔 ☕ · 오늘도 수고해요';
       wrap.insertBefore(el, wrap.firstChild);
     }
   }
@@ -6047,9 +6032,21 @@
     else if (kind === 'brady') { p(0, base); beat(34, 18); beat(128, 18); p(220, base); }
     else if (kind === 'svt') { p(0, base); for (i = 0; i < 6; i++) { x = 10 + i * 34; p(x, base); p(x + 4, base + 2); p(x + 7, base - 16); p(x + 10, base + 5); p(x + 14, base); p(x + 20, base - 3); p(x + 24, base); } p(220, base); }
     else if (kind === 'afib') {
+      /* 불규칙 QRS + 기저의 미세 심방세동파 — x 단조 증가 순서로 한 번에 생성 */
+      var afQ = [24, 60, 100, 128, 176, 202];
+      var afI = 0, afX = 0;
       p(0, base);
-      for (x = 2; x < 220; x += 6) p(x, base + ((x % 18 < 6) ? -2 : (x % 18 < 12 ? 0 : 2)));
-      [24, 60, 100, 128, 176, 202].forEach(function (qx, idx) { p(qx, base); p(qx + 2, base + 3); p(qx + 5, base - 17); p(qx + 8, base + 4); p(qx + 11, base); });
+      while (afX < 216) {
+        if (afI < afQ.length && afQ[afI] <= afX + 4) {
+          var aq = afQ[afI];
+          if (aq > afX) p(aq, base);
+          p(aq + 3, base + 3); p(aq + 6, base - 17); p(aq + 9, base + 4); p(aq + 12, base);
+          afX = aq + 12; afI++;
+        } else {
+          afX += 4;
+          p(afX, base + (Math.floor(afX / 8) % 2 === 0 ? -2 : 2));
+        }
+      }
       p(220, base);
     }
     else if (kind === 'vt') { p(0, base); for (x = 4; x <= 216; x += 3) p(x, base + Math.sin((x - 4) / 16) * 20); }
@@ -6060,15 +6057,36 @@
     else if (kind === 'asystole') { p(0, base); p(40, base); p(44, base + 1); p(48, base); p(100, base); p(103, base - 1); p(106, base); p(220, base); }
     else if (kind === 'stemi' || kind === 'stemi_inf') { p(0, base); beat(18, 18, 6); beat(90, 18, 6); beat(162, 18, 6); p(220, base); }
     else if (kind === 'flutter') {
+      /* 톱니모양 F파와 일정 간격 QRS를 x 단조 증가 순서로 병합 */
+      var flQ = [30, 80, 130, 180];
+      var flWave = [];
+      for (x = 0; x < 220; x += 10) {
+        if (x > 0) flWave.push([x - 3, base + 2]);
+        if (x <= 210) { flWave.push([x + 2, base - 6]); flWave.push([x + 6, base]); }
+      }
       p(0, base);
-      for (x = 0; x < 220; x += 10) { p(x + 2, base - 6); p(x + 7, base + 2); p(x + 10, base); }
-      [30, 80, 130, 180].forEach(function (qx) { p(qx, base); p(qx + 2, base + 3); p(qx + 5, base - 16); p(qx + 8, base + 4); p(qx + 11, base); });
+      var flI = 0, flQx = 0;
+      while (flI < flWave.length || flQx < flQ.length) {
+        var nw = flI < flWave.length ? flWave[flI][0] : 1e9;
+        var nq = flQx < flQ.length ? flQ[flQx] : 1e9;
+        if (nq <= nw) {
+          p(nq, base); p(nq + 3, base + 3); p(nq + 6, base - 16); p(nq + 9, base + 4); p(nq + 12, base);
+          while (flI < flWave.length && flWave[flI][0] <= nq + 12) flI++;
+          flQx++;
+        } else {
+          p(flWave[flI][0], flWave[flI][1]); flI++;
+        }
+      }
       p(220, base);
     }
     else if (kind === 'hyperk') {
-      p(0, base); beat(18, 20); p(52, base);
+      /* 3개 박동 연속: P-QRS + 뾰족하게 솟은 T파 — x 단조 증가 */
+      p(0, base);
       [18, 90, 162].forEach(function (bx) {
-        p(bx + 20, base); p(bx + 26, base - 26); p(bx + 30, base); // tall peaked T
+        p(bx, base); p(bx + 4, base); p(bx + 8, base - 4); p(bx + 12, base);
+        p(bx + 14, base); p(bx + 15, base + 3); p(bx + 17, base - 20); p(bx + 19, base + 4); p(bx + 20, base);
+        p(bx + 26, base); p(bx + 32, base - 26); p(bx + 38, base);
+        p(bx + 52, base);
       });
       p(220, base);
     }
@@ -6095,9 +6113,23 @@
       p(220, base);
     }
     else if (kind === 'chb') {
+      /* 규칙적 P파와 무관하게 느리게 뛰는 QRS(방실 해리) — x 단조 증가 순서로 병합 */
+      var chQ = [42, 138];
+      var chP = [];
+      for (x = 8; x < 220; x += 24) { chP.push([x, base]); chP.push([x + 4, base - 4]); chP.push([x + 8, base]); }
       p(0, base);
-      for (x = 8; x < 220; x += 24) { p(x, base); p(x + 4, base - 4); p(x + 8, base); }
-      [36, 140].forEach(function (qx) { p(qx, base); p(qx + 3, base + 4); p(qx + 7, base - 18); p(qx + 12, base + 6); p(qx + 16, base); });
+      var chI = 0, chQx = 0;
+      while (chI < chP.length || chQx < chQ.length) {
+        var cp = chI < chP.length ? chP[chI][0] : 1e9;
+        var cq = chQx < chQ.length ? chQ[chQx] : 1e9;
+        if (cq <= cp) {
+          p(cq, base); p(cq + 3, base + 4); p(cq + 6, base - 18); p(cq + 10, base + 6); p(cq + 13, base);
+          while (chI < chP.length && chP[chI][0] <= cq + 13) chI++;
+          chQx++;
+        } else {
+          p(chP[chI][0], chP[chI][1]); chI++;
+        }
+      }
       p(220, base);
     }
     else if (kind === 'hypok') {
@@ -6267,17 +6299,42 @@
   }
 
   /* ---------------- 신규 게임 4: 해부학 라벨링 ---------------- */
+  /* 인체 비율 기준 viewBox 200×320:
+     머리 y 8-48 · 목 y 48-64 · 쇄골선 y 74 · 흉곽 y 64-136(횡격막 경계 y 136) ·
+     복부 y 136-186(배꼽 y 160) · 골반 y 186-210(치골 상부 y 206) · 다리 y 210-316.
+     표준 해부학적 자세: 화면 왼쪽 = 대상자 오른쪽(R), 화면 오른쪽 = 대상자 왼쪽(L). */
   function anatomyBodySvg() {
-    return '<svg class="body-svg" viewBox="0 0 200 320" role="img" aria-label="도트 인체 그림">' +
-      '<rect x="82" y="14" width="36" height="34" fill="#ffd2a6" stroke="#07061a" stroke-width="4"/>' +
-      '<rect x="90" y="48" width="20" height="12" fill="#ffd2a6" stroke="#07061a" stroke-width="3"/>' +
-      '<rect x="62" y="60" width="76" height="122" fill="#3ae8ff" stroke="#07061a" stroke-width="4"/>' +
-      '<rect x="40" y="64" width="20" height="104" fill="#3ae8ff" stroke="#07061a" stroke-width="4"/>' +
-      '<rect x="140" y="64" width="20" height="104" fill="#3ae8ff" stroke="#07061a" stroke-width="4"/>' +
-      '<rect x="66" y="182" width="28" height="112" fill="#5a51c9" stroke="#07061a" stroke-width="4"/>' +
-      '<rect x="106" y="182" width="28" height="112" fill="#5a51c9" stroke="#07061a" stroke-width="4"/>' +
-      '<rect x="86" y="84" width="28" height="52" fill="#221c5c" opacity="0.35"/>' +
-      '<rect x="72" y="146" width="56" height="28" fill="#221c5c" opacity="0.25"/>' +
+    return '<svg class="body-svg" viewBox="0 0 200 320" role="img" aria-label="표준 해부학적 자세 인체 그림 — 화면 왼쪽 R(대상자 오른쪽), 화면 오른쪽 L(대상자 왼쪽)">' +
+      /* 다리 (y 210-316) */
+      '<rect x="64" y="210" width="33" height="106" fill="#5a51c9" stroke="#07061a" stroke-width="4"/>' +
+      '<rect x="103" y="210" width="33" height="106" fill="#5a51c9" stroke="#07061a" stroke-width="4"/>' +
+      /* 팔 (x 30-50 / 150-170, y 74-204) */
+      '<rect x="30" y="74" width="20" height="130" fill="#3ae8ff" stroke="#07061a" stroke-width="4"/>' +
+      '<rect x="150" y="74" width="20" height="130" fill="#3ae8ff" stroke="#07061a" stroke-width="4"/>' +
+      /* 몸통 (어깨 y 64 ~ 골반 아래 y 210, x 52-148) */
+      '<rect x="52" y="64" width="96" height="146" fill="#3ae8ff" stroke="#07061a" stroke-width="4"/>' +
+      /* 목 (y 48-64) · 머리 (y 8-48) */
+      '<rect x="90" y="48" width="20" height="16" fill="#ffd2a6" stroke="#07061a" stroke-width="3"/>' +
+      '<rect x="80" y="8" width="40" height="40" fill="#ffd2a6" stroke="#07061a" stroke-width="4"/>' +
+      /* 흉곽 음영 (y 78-136) · 갈비뼈 힌트 */
+      '<rect x="58" y="78" width="84" height="58" fill="#221c5c" opacity="0.22"/>' +
+      '<line x1="64" y1="92" x2="136" y2="92" stroke="#07061a" stroke-width="1.5" opacity="0.25"/>' +
+      '<line x1="64" y1="106" x2="136" y2="106" stroke="#07061a" stroke-width="1.5" opacity="0.25"/>' +
+      '<line x1="64" y1="120" x2="136" y2="120" stroke="#07061a" stroke-width="1.5" opacity="0.25"/>' +
+      /* 쇄골선 (y 74 부근) */
+      '<path d="M62 77 Q80 72 100 75 Q120 72 138 77" fill="none" stroke="#07061a" stroke-width="2.5" opacity="0.6" stroke-linecap="round"/>' +
+      /* 횡격막 경계 (y 136) */
+      '<line x1="56" y1="136" x2="144" y2="136" stroke="#07061a" stroke-width="2.5" opacity="0.6"/>' +
+      /* 복부 4분면 십자 점선 (배꼽 x 100, y 160) */
+      '<line x1="100" y1="137" x2="100" y2="186" stroke="#07061a" stroke-width="2" stroke-dasharray="4 3" opacity="0.55"/>' +
+      '<line x1="58" y1="160" x2="142" y2="160" stroke="#07061a" stroke-width="2" stroke-dasharray="4 3" opacity="0.55"/>' +
+      '<circle cx="100" cy="160" r="2.6" fill="#07061a" opacity="0.75"/>' +
+      /* 골반 음영 (y 186-208) · 치골 상부 경계 (y 206) */
+      '<rect x="58" y="186" width="84" height="20" fill="#221c5c" opacity="0.25"/>' +
+      '<line x1="86" y1="206" x2="114" y2="206" stroke="#07061a" stroke-width="2.5" opacity="0.55" stroke-linecap="round"/>' +
+      /* 표준 해부학적 자세 R / L 표기 (양팔 위) */
+      '<text x="40" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#07061a" style="font-family:var(--f-ko)">R</text>' +
+      '<text x="160" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#07061a" style="font-family:var(--f-ko)">L</text>' +
       '</svg>';
   }
   function renderAnatomyShell() {
@@ -6299,6 +6356,7 @@
             return '<button class="hotspot" type="button" data-id="' + a.id + '" style="left:' + a.x + '%;top:' + a.y + '%" aria-label="위치 선택"></button>';
           }).join('') + '</div>' +
         '</div>' +
+        '<div class="ana-legend"><b>R</b> 화면 왼쪽 = 대상자 오른쪽 · <b>L</b> 화면 오른쪽 = 대상자 왼쪽</div>' +
         '<div class="ana-fb" id="anaFb"></div>' +
       '</div>';
     $('gameBackBtn').addEventListener('click', exitGameToList);
@@ -6313,16 +6371,21 @@
     if (stage && !stage.getAttribute('data-wired')) {
       stage.setAttribute('data-wired', '1');
       stage.addEventListener('click', function (e) {
-        var rect = stage.getBoundingClientRect(); if (!rect.width) return;
-        var px = e.clientX - rect.left, py = e.clientY - rect.top;
+        /* 클릭 좌표를 SVG viewBox(0 0 200 320) 좌표계로 변환해 거리 계산 */
+        var svg = stage.querySelector('svg.body-svg');
+        var ctm = svg && svg.getScreenCTM && svg.getScreenCTM();
+        if (!ctm) return;
+        var pt = svg.createSVGPoint();
+        pt.x = e.clientX; pt.y = e.clientY;
+        var p = pt.matrixTransform(ctm.inverse());
         var list = window.NP_ANATOMY || [];
         var best = null, bestD = 1e9;
         for (var k = 0; k < list.length; k++) {
-          var hx = list[k].x / 100 * rect.width, hy = list[k].y / 100 * rect.height;
-          var d = Math.sqrt((hx - px) * (hx - px) + (hy - py) * (hy - py));
+          var hx = list[k].x * 2, hy = list[k].y * 3.2; /* % → viewBox 좌표 (x/2 %, y/3.2 %) */
+          var d = Math.sqrt((hx - p.x) * (hx - p.x) + (hy - p.y) * (hy - p.y));
           if (d < bestD) { bestD = d; best = list[k]; }
         }
-        var radius = Math.max(24, rect.width * 0.2);
+        var radius = 18; /* viewBox 단위(200폭 기준 18px, 지름 36px) — 손가락 탭 허용 반경 */
         if (best && bestD <= radius) {
           var b = document.querySelector('#anaStage .hotspot[data-id="' + best.id + '"]');
           anatomyClick(best.id, b);
@@ -6630,18 +6693,6 @@
     renderQuestPanel();
     setTimeout(maybeShowOnboarding, 1200);
     setTimeout(maybeDailyQuestion, 2600);
-    maybeGrantHintToken();
-  }
-
-  /* ---------------- 교수님 힌트 토큰 (호감도 Lv.7 주간 1개) ---------------- */
-  function getHintTokens() { var v = parseInt(lsGet('np_hint_tokens') || '0', 10); return (isNaN(v) || v < 0) ? 0 : v; }
-  function maybeGrantHintToken() {
-    var lv = profAffLevel();
-    if (lv < 7) return;
-    var wk = isoWeekKey();
-    if (lsGet('np_hint_week') === wk) return;
-    lsSet('np_hint_week', wk);
-    if (getHintTokens() < 3) { lsSet('np_hint_tokens', String(getHintTokens() + 1)); showToast('💡 교수님 힌트 토큰 +1 (호감도 Lv.7 특전)', 'good'); }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

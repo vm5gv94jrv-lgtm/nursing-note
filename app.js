@@ -3141,8 +3141,8 @@
   var GAMES = {
     prof: {
       title: '교수님 피하기', icon: 'icon_prof',
-      desc: '칠판 앞 교수님이 "풀어!!!" — 1~3번 12초 → 4~7번 10초 → 8~10번 8초! 5콤보부터 점수 2배 · 10콤보 달성 시 하트 +1(최대 3) · 10문제 생존',
-      bestKey: 'np_best_prof', time: 12, exp: 8, basePts: 15, round: 10
+      desc: '칠판 앞 교수님이 "풀어!!!" — 1~3번 17초 → 4~7번 15초 → 8~10번 13초! 5콤보부터 점수 2배 · 10콤보 달성 시 하트 +1(최대 3) · 10문제 생존',
+      bestKey: 'np_best_prof', time: 17, exp: 8, basePts: 15, round: 10
     },
     lab: {
       title: '임상검사 정상수치 스피드 퀴즈', icon: 'icon_lab',
@@ -3279,7 +3279,7 @@
       if (id === 'triage') extra = ' · KTAS ' + ((window.NP_TRIAGE || []).length) + '건';
       if (id === 'anatomy') extra = ' · 장기 ' + ((window.NP_ANATOMY || []).length) + '개';
       if (id === 'relay') extra = ' · 계산 ' + ((window.NP_RELAY || []).length) + '문제';
-      var foot = id === 'prof' ? '10문제 · 12→10→8초' : (id === 'relay' ? '하트 3개 · +4초' : (g.time ? g.time + '초 도전' : '하트 3개 생존'));
+      var foot = id === 'prof' ? '10문제 · 17→15→13초' : (id === 'relay' ? '하트 3개 · +4초' : (g.time ? g.time + '초 도전' : '하트 3개 생존'));
       return '<button class="game-card" type="button" data-game="' + id + '">' +
         '<span class="g-icon" aria-hidden="true">' + pixSvg(g.icon) + '</span>' +
         '<span class="g-title">' + esc(g.title) + '</span>' +
@@ -3872,7 +3872,7 @@
     checkBadges();
   }
 
-  /* ================= 교수님 피하기 (주관식 단답형 · 10초) ================= */
+  /* ================= 교수님 피하기 (주관식 단답형 · 17→15→13초) ================= */
   var _ANS_UNIT_RE = /(\d)\s*(회\/분|회|mmhg|mg\/dl|g\/dl|meq\/l|mmol\/l|ug\/dl|mg\/l|pg\/ml|ng\/ml|u\/l|iu\/l|%|℃|도|초|시간|분|일|개|정|ml|mcg|mg|g|l|단위|개월|주|년|세|점|번|명|방울|gtt\/ml|gtt|cm|kg|마다|씩)$/;
   function _normAns(v) {
     var s = String(v == null ? '' : v).toLowerCase();
@@ -3928,9 +3928,9 @@
   }
 
   function profQuestionTime(roundNo) {
-    if (roundNo <= 3) return 12;
-    if (roundNo <= 7) return 10;
-    return 8;
+    if (roundNo <= 3) return 17;
+    if (roundNo <= 7) return 15;
+    return 13;
   }
   function nextProfQuestion() {
     if (!game || game.done) return;
